@@ -68,10 +68,23 @@ jobs:
       - name: Save repeat memory
         if: ${{ always() && inputs.dry_run != '1' }}
         run: |
+          FILE="jumia_seen_${{ matrix.group }}.json"
+          if [ ! -f "$FILE" ]; then
+            echo "مفيش ملف ذاكرة للجروب ده - مفيش حاجة تتسجل."
+            exit 0
+          fi
+          # بنقارن مجموعة العروض اللي اتشافت بس، مش التوقيت: لو مفيش عرض جديد
+          # يبقى مفيش كوميت، عشان الأربع جروبات ميتخانقوش على نفس الفرع كل جولة.
+          if git cat-file -e "HEAD:$FILE" 2>/dev/null; then
+            NOW=$(python3 -c "import json,sys;print(json.dumps(json.load(open(sys.argv[1])).get('seen',{}),sort_keys=True,ensure_ascii=False))" "$FILE")
+            WAS=$(git show "HEAD:$FILE" | python3 -c "import json,sys;print(json.dumps(json.load(sys.stdin).get('seen',{}),sort_keys=True,ensure_ascii=False))")
+            if [ "$NOW" = "$WAS" ]; then
+              echo "مفيش عروض جديدة في الجروب ده - مش هعمل كوميت."
+              exit 0
+            fi
+          fi
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add -f jumia_seen_${{ matrix.group }}.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -qm "jumia seen (group ${{ matrix.group }})"
-            for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 8 + 2)); done
-          fi
+          git add -f "$FILE"
+          git commit -qm "jumia seen (group ${{ matrix.group }})"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 6 + 2)); done
