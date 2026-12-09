@@ -39,6 +39,17 @@ AFFILIATE_PARAMS = "utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Af
 
 EXCLUDED_WORDS = ["biker", "leggings", "bottom", "belt", "carpi", "collection", "shorts", "مجموعة", "شورت", "حزام"]
 
+# كلمات مستبعدة زيادة على أقسام البحث الجديدة بس (بوت / سنيكرز): عايزين أحذية بس،
+# مفيش شرابات ولا شباشب ولا صنادل ولا سلايدات - عربي وإنجليزي.
+FOOTWEAR_EXCLUDED_WORDS = [
+    "sock", "slipper", "sandal", "flip flop", "flip-flop", "flipflop",
+    "slide", "mule", "clog", "house boot", "house shoe",
+    "جوارب", "شراب", "سليبر", "شبشب", "شباشب", "صندل", "صنادل", "سلايد", "منزلي",
+    # البحث بيرجع كمان هدوم وأطقم فيها حذاء، فبنستبعدها هي كمان
+    "set of", "outlet set", "pants", "jeans", "jumpsuit", "dress", "shirt", "jacket", "pyjama", "pajama",
+    "بنطلون", "جينز", "جمبسوت", "بدلة", "طقم", "أطقم", "تيشيرت", "فستان", "قميص", "بيجاما", "جاكيت", "ملابس",
+]
+
 TARGETS = [
     {
         "name": "DeFacto Jackets",
@@ -96,6 +107,22 @@ TARGETS = [
         # قاعدة القسم ده لوحده: سعر أقل من 600 جنيه أو خصم أعلى من 60% (أي واحدة فيهم تكفي)
         "rule": {"price_under": 600, "discount_over": 60},
     },
+    {
+        # بحث جوميا عن بوتات إل سي وايكيكي: 6 صفحات دلوقتي، السقف 8 لو النتايج زادت
+        "name": "LC Waikiki Boots",
+        "url": "https://www.jumia.com.eg/ar/lc-waikiki/?q=lc+waikiki+boots&sort=lowest-price",
+        "max_pages": 8,
+        "rule": {"price_under": 600, "discount_over": 60},
+        "exclude": FOOTWEAR_EXCLUDED_WORDS,
+    },
+    {
+        # بحث جوميا عن سنيكرز إل سي وايكيكي: 10 صفحات دلوقتي، السقف 12 لو النتايج زادت
+        "name": "LC Waikiki Sneaker Search",
+        "url": "https://www.jumia.com.eg/ar/lc-waikiki/?q=lc+waikiki+sneaker&sort=lowest-price",
+        "max_pages": 12,
+        "rule": {"price_under": 600, "discount_over": 60},
+        "exclude": FOOTWEAR_EXCLUDED_WORDS,
+    },
 ]
 
 SITE_ROOT = "https://www.jumia.com.eg"
@@ -127,10 +154,10 @@ HEADERS = {
 
 # تقسيم الأقسام لمجموعات. كل مجموعة بتشتغل في جوب لوحدها عشان التشغيل يخلص بسرعة.
 GROUPS = {
-    "a": ["DeFacto Jackets", "Colins Jackets", "DeFacto Pajama"],
+    "a": ["DeFacto Jackets", "Colins Jackets", "DeFacto Pajama", "LC Waikiki Boots"],
     "b": ["DeFacto Jeans"],
     "c": ["DeFacto Women's Dress", "LC Waikiki Women's Jackets", "LC Waikiki Girl's Jackets"],
-    "d": ["LC Waikiki Men's Jackets", "LC Waikiki Boy's Jackets", "LC Waikiki Sneakers"],
+    "d": ["LC Waikiki Men's Jackets", "LC Waikiki Boy's Jackets", "LC Waikiki Sneakers", "LC Waikiki Sneaker Search"],
 }
 
 BOT_TOKEN = ""
@@ -332,6 +359,7 @@ def run_scraper(target):
     target_name = target["name"]
     max_price = target.get("max_price")
     custom_rule = target.get("rule")
+    excluded_words = EXCLUDED_WORDS + list(target.get("exclude") or [])
     sep = "&" if "?" in base_url else "?"
 
     scan_sent = 0
@@ -383,7 +411,7 @@ def run_scraper(target):
                     name = name_tag.text.strip()
 
                     # استبعاد الكلمات المحظورة
-                    if any(word in name.lower() for word in EXCLUDED_WORDS):
+                    if any(word in name.lower() for word in excluded_words):
                         continue
 
                     price = extract_price(price_tag.text)
