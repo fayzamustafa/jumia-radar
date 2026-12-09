@@ -109,6 +109,8 @@ TELEGRAM_MAX_ATTEMPTS = 5
 # robots.txt بتسمح بـ 200 طلب في الدقيقة: بنحط فاصل آمن بين الطلبات
 MIN_REQUEST_INTERVAL_SECONDS = 0.5
 PAGE_DELAY_SECONDS = 0.5
+# لما جوميا ترد 403 (تحدي كلاودفلير) بنستنى شوية ونحاول نفس الصفحة مرة واحدة كمان
+RETRY_403_PAUSE_SECONDS = 12
 
 HEADERS = {
     "User-Agent": BOT_UA,
@@ -220,7 +222,7 @@ def extract_price(text):
     return int(float(match.group(1).replace(",", "")))
 
 
-def fetch(url):
+def fetch_once(url):
     """طلب واحد بفاصل آمن بين الطلبات. يرجع (html, error)."""
     with request_lock:
         wait = MIN_REQUEST_INTERVAL_SECONDS - (time.time() - last_request_at[0])
@@ -238,6 +240,20 @@ def fetch(url):
         return None, f"HTTP {res.status_code}: {head}"
 
     return res.text, None
+
+
+def fetch(url):
+    """زي fetch_once، بس لو جوميا ردت 403 بنستنى ونحاول نفس الصفحة مرة واحدة كمان."""
+    html, err = fetch_once(url)
+    if err and err.startswith("HTTP 403"):
+        print(f"\u23f3 403 على الصفحة - هستنى {RETRY_403_PAUSE_SECONDS} ثانية وأحاول تاني: {url}")
+        time.sleep(RETRY_403_PAUSE_SECONDS)
+        html, err = fetch_once(url)
+        if err:
+            print(f"\u274c 403 تاني بعد المحاولة التانية: {url}")
+        else:
+            print(f"\u2705 المحاولة التانية نجحت: {url}")
+    return html, err
 
 
 def send_telegram(photo_url, caption):
