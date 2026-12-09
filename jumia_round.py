@@ -197,6 +197,73 @@ def send_telegram(photo_url, caption):
         return False
 
 
+STEALTH_JS = """
+Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
+Object.defineProperty(navigator, 'languages', { get: () => ['ar-EG', 'ar', 'en-US', 'en'] });
+Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
+window.chrome = window.chrome || { runtime: {} };
+try {
+  const originalQuery = window.navigator.permissions.query;
+  window.navigator.permissions.query = (parameters) => (
+    parameters.name === 'notifications'
+      ? Promise.resolve({ state: Notification.permission })
+      : originalQuery(parameters)
+  );
+} catch (e) {}
+"""
+
+
+def looks_blocked(page_tab):
+    """صفحة تحقق كلاودفلير ("Just a moment") بتبان من عنوانها."""
+    try:
+        title = page_tab.title() or ""
+    except Exception:
+        return True
+    low = title.lower()
+    return ("لحظة" in title) or ("just a moment" in low) or ("attention required" in low)
+
+
+def warm_up(page_tab, target_name):
+    """زيارة الصفحة الرئيسية الأول عشان ناخد كوكي التحقق قبل صفحات الأقسام."""
+    try:
+        page_tab.goto(SITE_ROOT, timeout=45000, wait_until="domcontentloaded")
+    except Exception as e:
+        print(f"[{target_name}] warm-up: فشل فتح الصفحة الرئيسية ({type(e).__name__})")
+        return False
+
+    for _ in range(8):
+        if not looks_blocked(page_tab):
+            print(f"[{target_name}] warm-up: الصفحة الرئيسية فتحت تمام")
+            return True
+        time.sleep(3)
+
+    print(f"[{target_name}] warm-up: لسه على صفحة التحقق بعد 24 ثانية")
+    return False
+
+
+def wait_for_products(page_tab):
+    """True لو كروت المنتجات ظهرت، مع استنّاء لو ظهرت صفحة تحقق كلاودفلير."""
+    try:
+        page_tab.wait_for_selector("article.prd", timeout=30000)
+        return True
+    except PlaywrightTimeoutError:
+        pass
+    except Exception:
+        return False
+
+    for _ in range(5):
+        if not looks_blocked(page_tab):
+            try:
+                page_tab.wait_for_selector("article.prd", timeout=10000)
+                return True
+            except PlaywrightTimeoutError:
+                return False
+            except Exception:
+                return False
+        time.sleep(3)
+    return False
+
+
 def run_scraper(target):
     base_url = target["url"]
     max_pages = target["max_pages"]
@@ -206,10 +273,18 @@ def run_scraper(target):
 
     # تشغيل جلسة متصفح مستقلة داخل الـ Thread
     with sync_playwright() as p:
+        # JUMIA_HEADLESS=0 يشغّل المتصفح بواجهة (تحت xvfb على GitHub Actions) وده أقل وضوحًا كبوت
+        headless = os.getenv("JUMIA_HEADLESS", "1").strip() != "0"
         try:
             browser = p.chromium.launch(
-                headless=True,  # يمكنك جعلها False إذا أردت رؤية المتصفح أثناء العمل
-                args=["--disable-blink-features=AutomationControlled"],
+                headless=headless,
+                args=[
+                    "--disable-blink-features=AutomationControlled",
+                    "--disable-dev-shm-usage",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    "--lang=ar-EG",
+                ],
             )
         except Exception as e:
             print(f"[{target_name}] ❌ تعذّر تشغيل المتصفح: {type(e).__name__}: {e}")
@@ -219,7 +294,11 @@ def run_scraper(target):
         context = browser.new_context(
             user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
             locale="ar-EG",
+            viewport={"width": 1366, "height": 900},
+            timezone_id="Africa/Cairo",
+            extra_http_headers={"Accept-Language": "ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7"},
         )
+        context.add_init_script(STEALTH_JS)
         page_tab = context.new_page()
 
         try:
@@ -233,6 +312,8 @@ def run_scraper(target):
             scan_sent = 0
             page_errors = 0
             empty_pages = 0
+
+            warm_up(page_tab, target_name)
 
             for page_num in range(1, max_pages + 1):
                 page_url = f"{base_url}{sep}page={page_num}"
@@ -250,10 +331,15 @@ def run_scraper(target):
                     print(f"[{target_name}] Page {page_num}: خطأ في فتح الصفحة ({type(e).__name__}: {e})")
                     continue
 
-                # انتظار ظهور عناصر المنتجات لتخطي أي كابتشا أو تحميل
+                # انتظار ظهور المنتجات مع استنّاء بسيط لصفحة التحقق
                 try:
-                    page_tab.wait_for_selector("article.prd", timeout=15000)
-                except PlaywrightTimeoutError:
+                    products_ready = wait_for_products(page_tab)
+                except Exception as e:
+                    page_errors += 1
+                    print(f"[{target_name}] Page {page_num}: خطأ أثناء انتظار المنتجات ({type(e).__name__}: {e})")
+                    continue
+
+                if not products_ready:
                     # صفحة بدون كروت منتجات: إما آخر صفحة فاضية أو الصفحة محجوبة
                     try:
                         page_title = page_tab.title()
@@ -275,10 +361,6 @@ def run_scraper(target):
                             f"(title={page_title!r}, html_len={html_len}). "
                             "غالبًا خلصت نتائج البحث."
                         )
-                    continue
-                except Exception as e:
-                    page_errors += 1
-                    print(f"[{target_name}] Page {page_num}: خطأ أثناء انتظار المنتجات ({type(e).__name__}: {e})")
                     continue
 
                 try:
