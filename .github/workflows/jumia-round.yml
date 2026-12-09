@@ -55,21 +55,14 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: |
-          pip install -q -r requirements-jumia.txt
-          python -m playwright install --with-deps chromium
+        run: pip install -q -r requirements-jumia.txt
 
       - name: One round (group ${{ matrix.group }})
-        env:
-          JUMIA_HEADLESS: "0"
         run: |
-          if ! command -v xvfb-run >/dev/null; then
-            sudo apt-get update -qq && sudo apt-get install -y -qq xvfb
-          fi
           if [ "${{ inputs.dry_run }}" = "1" ]; then
-            xvfb-run -a python jumia_round.py --group ${{ matrix.group }} --dry-run
+            python jumia_round.py --group ${{ matrix.group }} --dry-run
           else
-            xvfb-run -a python jumia_round.py --group ${{ matrix.group }}
+            python jumia_round.py --group ${{ matrix.group }}
           fi
 
       - name: Save repeat memory
