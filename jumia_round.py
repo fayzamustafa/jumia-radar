@@ -125,8 +125,9 @@ GROUPS = {
 }
 
 BOT_TOKEN = ""
-CHAT_ID = ""
+CHAT_TARGETS = []
 DRY_RUN = False
+chat_stats = {}
 
 sent = {}
 lock = threading.Lock()
@@ -146,19 +147,70 @@ def redact(text):
 
 
 def load_config():
-    """تقرأ التوكن ومعرّف المحادثة من البيئة وتفشل برسالة واضحة لو ناقصين."""
+    """تقرأ التوكن وقائمة الشاتات من البيئة وتفشل برسالة واضحة لو ناقصين."""
     token = os.getenv("BOT_TOKEN", "").strip()
-    chat_id = os.getenv("CHAT_ID", "").strip()
+    raw_chats = os.getenv("CHAT_ID", "").strip()
 
-    missing = [name for name, value in (("BOT_TOKEN", token), ("CHAT_ID", chat_id)) if not value]
+    missing = []
+    if not token:
+        missing.append("BOT_TOKEN")
+    if not raw_chats:
+        missing.append("CHAT_ID")
     if missing:
         raise SystemExit(
             "❌ إعدادات ناقصة: " + " و ".join(missing) + "\n"
             "على GitHub Actions لازم يكون فيه سيكرت JUMIA_TELEGRAM_TOKEN و JUMIA_CHAT_ID، "
-            "والووركفلو بيحطهم في BOT_TOKEN و CHAT_ID. محليًا حطهم في .env."
+            "والووركفلو بيحطهم في BOT_TOKEN و CHAT_ID. محليًا حطهم في .env.\n"
+            "CHAT_ID ممكن يكون أكتر من شات مفصولين بفاصلة."
         )
 
-    return token, chat_id
+    chat_ids = [c for c in re.split(r"[,\s]+", raw_chats) if c]
+    return token, chat_ids
+
+
+def telegram_api(method, params=None):
+    """نداء واحد لواجهة تليجرام (قراءة زي getChat مثلًا). يرجع (result, error)."""
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/{method}"
+    try:
+        res = requests.post(url, data=params or {}, timeout=TELEGRAM_TIMEOUT_SECONDS)
+    except requests.RequestException as e:
+        return None, f"network: {type(e).__name__}: {redact(e)}"
+
+    try:
+        data = res.json()
+    except ValueError:
+        return None, f"HTTP {res.status_code}: {redact(res.text)[:120]}"
+
+    if not data.get("ok"):
+        return None, str(data.get("description") or f"HTTP {res.status_code}")
+    return data.get("result"), None
+
+
+def preflight_chats(chat_ids):
+    """يتأكد من كل شات بـ getChat قبل أي إرسال، ويصلّح صيغة آيدي القناة لو ناقصها السالب."""
+    targets = []
+    for raw in chat_ids:
+        result, err = telegram_api("getChat", {"chat_id": raw})
+        used = raw
+        if result is None and re.fullmatch(r"100\d{10}", raw or ""):
+            alt = "-" + raw
+            result2, err2 = telegram_api("getChat", {"chat_id": alt})
+            if result2 is not None:
+                result = result2
+                used = alt
+                print(f"💬 {raw}: اتقبل بصيغة {alt}")
+            else:
+                err = err2
+
+        if result is None:
+            print(f"⚠️ شات {raw}: getChat فشل ({err}) - هنستبعده من الجولة")
+            targets.append({"id": raw, "ok": False, "label": raw})
+            continue
+
+        label = result.get("title") or result.get("username") or result.get("first_name") or used
+        print(f"💬 شات {used}: تمام - {label} ({result.get('type')})")
+        targets.append({"id": str(result.get("id", used)), "ok": True, "label": str(label)})
+    return targets
 
 
 def extract_price(text):
@@ -190,49 +242,65 @@ def fetch(url):
 
 def send_telegram(photo_url, caption):
     with telegram_lock:
+        usable = [t for t in CHAT_TARGETS if t["ok"]]
+        if not usable:
+            print("⚠️ مفيش شات صالح للإرسال في الجولة دي.")
+            return False
+
         if DRY_RUN:
-            print("🧪 DRY RUN: كان هيتبعت " + redact(photo_url))
+            for t in usable:
+                print(f"🧪 DRY RUN: كان هيتبعت لـ {t['id']} ({t['label']}) " + redact(photo_url))
             print("🧪 DRY RUN caption:\n" + redact(caption))
             return True
 
-        for attempt in range(1, TELEGRAM_MAX_ATTEMPTS + 1):
-            try:
-                res = requests.post(
-                    f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto",
-                    data={
-                        "chat_id": CHAT_ID,
-                        "photo": photo_url,
-                        "caption": caption,
-                    },
-                    timeout=TELEGRAM_TIMEOUT_SECONDS,
-                )
-
-            except requests.RequestException as e:
-                # ⚠️ نص الاستثناء فيه الرابط اللي جواه التوكن، فبيمر على redact قبل الطباعة
-                print(f"❌ Telegram network error (attempt {attempt}/{TELEGRAM_MAX_ATTEMPTS}):", redact(e))
-                time.sleep(5)
-                continue
-
-            if res.status_code == 200:
-                print("✅ تم الإرسال إلى تلجرام بنجاح!")
-                time.sleep(2)
-                return True
-
-            if res.status_code == 429:
-                retry_after = 5
+        delivered = 0
+        for t in usable:
+            ok = False
+            for attempt in range(1, TELEGRAM_MAX_ATTEMPTS + 1):
                 try:
-                    retry_after = int(res.json().get("parameters", {}).get("retry_after", 5))
-                except ValueError:
-                    pass
-                print(f"⏳ تلجرام يطلب الانتظار: {retry_after} ثانية...")
-                time.sleep(retry_after + 1)
-                continue
+                    res = requests.post(
+                        f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto",
+                        data={
+                            "chat_id": t["id"],
+                            "photo": photo_url,
+                            "caption": caption,
+                        },
+                        timeout=TELEGRAM_TIMEOUT_SECONDS,
+                    )
+                except requests.RequestException as e:
+                    # ⚠️ نص الاستثناء فيه الرابط اللي جواه التوكن، فبيمر على redact قبل الطباعة
+                    print(f"❌ Telegram network error {t['id']} (attempt {attempt}/{TELEGRAM_MAX_ATTEMPTS}):", redact(e))
+                    time.sleep(5)
+                    continue
 
-            print(f"❌ Telegram Error: {redact(res.text)}")
-            return False
+                if res.status_code == 200:
+                    ok = True
+                    break
 
-        print(f"❌ Telegram: تعذّر الإرسال بعد {TELEGRAM_MAX_ATTEMPTS} محاولات.")
-        return False
+                if res.status_code == 429:
+                    retry_after = 5
+                    try:
+                        retry_after = int(res.json().get("parameters", {}).get("retry_after", 5))
+                    except Exception:
+                        pass
+                    print(f"⏳ تلجرام يطلب الانتظار ({t['id']}): {retry_after} ثانية...")
+                    time.sleep(retry_after + 1)
+                    continue
+
+                print(f"❌ Telegram Error {t['id']}: {redact(res.text)}")
+                break
+
+            if ok:
+                delivered += 1
+                chat_stats[t["id"]] = chat_stats.get(t["id"], 0) + 1
+            else:
+                print(f"❌ مقدرتش أبعت لـ {t['id']} ({t['label']})")
+
+            time.sleep(2)
+
+        if delivered:
+            print(f"✅ تم الإرسال إلى {delivered}/{len(usable)} شات")
+        return delivered > 0
 
 
 def run_scraper(target):
@@ -406,7 +474,7 @@ def save_seen(path):
 
 
 def main():
-    global BOT_TOKEN, CHAT_ID, DRY_RUN
+    global BOT_TOKEN, DRY_RUN
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="a", choices=sorted(GROUPS), help="مجموعة الأقسام المطلوبة")
@@ -417,7 +485,9 @@ def main():
     DRY_RUN = args.dry_run
     seen_path = args.seen_file or f"jumia_seen_{args.group}.json"
 
-    BOT_TOKEN, CHAT_ID = load_config()
+    global CHAT_TARGETS
+    BOT_TOKEN, chat_ids = load_config()
+    CHAT_TARGETS = preflight_chats(chat_ids)
 
     wanted = set(GROUPS[args.group])
     targets = [t for t in TARGETS if t["name"] in wanted]
@@ -451,6 +521,11 @@ def main():
     for name, s in stats.items():
         print(f"  {name}: صفحات مقروءة {s['pages_read']} | مرسَل {s['sent']} | أخطاء {s['page_errors']} | فاضية {s['empty_pages']} | طلبات {s['requests']}")
     print(f"الإجمالي: {total_requests} طلب، {total_sent} رسالة، {total_errors} خطأ صفحة.")
+    if chat_stats:
+        print("حسب الشات:")
+        for cid, cnt in chat_stats.items():
+            label = next((t["label"] for t in CHAT_TARGETS if t["id"] == cid), "")
+            print(f"  {cid} ({label}): {cnt} رسالة")
     return 0
 
 
