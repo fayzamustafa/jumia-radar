@@ -108,7 +108,7 @@ TELEGRAM_MAX_ATTEMPTS = 5
 
 # robots.txt بتسمح بـ 200 طلب في الدقيقة: بنحط فاصل آمن بين الطلبات
 MIN_REQUEST_INTERVAL_SECONDS = 0.5
-PAGE_DELAY_SECONDS = 1.5
+PAGE_DELAY_SECONDS = 0.5
 
 HEADERS = {
     "User-Agent": BOT_UA,
@@ -427,8 +427,6 @@ def run_scraper(target):
                         # الإرسال فشل: نرفع الحجز عشان نحاول تاني في الجولة الجاية
                         with lock:
                             sent.pop(link, None)
-
-                    time.sleep(2)
 
                 except Exception as e:
                     print(f"[{target_name}] Product error:", e)
