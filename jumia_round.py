@@ -50,6 +50,13 @@ FOOTWEAR_EXCLUDED_WORDS = [
     "بنطلون", "جينز", "جمبسوت", "بدلة", "طقم", "أطقم", "تيشيرت", "فستان", "قميص", "بيجاما", "جاكيت", "ملابس",
 ]
 
+# استبعاد منتجات الأطفال والبيبي من قسم البوتات بس (بطلب المستخدم)
+KIDS_EXCLUDED_WORDS = [
+    "baby", "kids", "kid", "boy", "girl", "infant", "toddler", "pre-walker", "prewalker",
+    "newborn", "child", "junior",
+    "أطفال", "اطفال", "طفل", "بيبي", "ولاد", "بنات", "رضع", "مولود", "صغار", "هوم بوت",
+]
+
 TARGETS = [
     {
         "name": "DeFacto Jackets",
@@ -113,7 +120,7 @@ TARGETS = [
         "url": "https://www.jumia.com.eg/ar/lc-waikiki/?q=lc+waikiki+boots&sort=lowest-price",
         "max_pages": 8,
         "rule": {"price_under": 600, "discount_over": 60},
-        "exclude": FOOTWEAR_EXCLUDED_WORDS,
+        "exclude": FOOTWEAR_EXCLUDED_WORDS + KIDS_EXCLUDED_WORDS,
     },
     {
         # بحث جوميا عن سنيكرز إل سي وايكيكي: 10 صفحات دلوقتي، السقف 12 لو النتايج زادت
