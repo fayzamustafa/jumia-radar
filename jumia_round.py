@@ -8,6 +8,9 @@
 3. ذاكرة عدم التكرار بقت في ملف JSON جوه المستودع (jumia_seen_<group>.json) بدل الرام، ومدتها 24 ساعة زي الأصل.
 4. التوكن ومعرّف الشات من أسرار المستودع (BOT_TOKEN و CHAT_ID) مش من ملف .env.
 5. إصلاح تسريب التوكن: أي رسالة خطأ بتتطبع بتمر على redact() اللي بيمسح التوكن من النص.
+6. السحب بقى requests + BeautifulSoup بدل متصفح: جميا نفسها في robots.txt بتسمح بالسكرابينج
+   لو الـ user-agent معرّف نفسه كبوت ومالكه واضح، وبتمنع الـ user-agents المزيفة.
+   عشان كده البوت بيعلن نفسه بـ BOT_UA بدل ما يتنكر كروم.
 
 التشغيل:
   python jumia_round.py --group a
@@ -24,8 +27,6 @@ import time
 
 import requests
 from bs4 import BeautifulSoup
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
-from playwright.sync_api import sync_playwright
 
 try:  # محليًا بس؛ على GitHub Actions القيم بتيجي من الأسرار
     from dotenv import load_dotenv
@@ -92,6 +93,10 @@ TARGETS = [
 
 SITE_ROOT = "https://www.jumia.com.eg"
 
+# هوية البوت: جميا في robots.txt بتسمح بالسكرابينج للبوتات اللي معرّفة نفسها ومالكها واضح
+# وبتمنع الـ user-agents المزيفة، فالبوت بيعلن نفسه بدل ما يتنكر كمتصفح.
+BOT_UA = "JumiaDealRadar/1.0 (+https://github.com/fayzamustafa/jumia-radar)"
+
 # الحد الأدنى للخصم في الأقسام اللي مالهاش سعر أقصى
 MIN_DISCOUNT_PERCENT = 70
 
@@ -101,6 +106,15 @@ SEEN_TTL_SECONDS = 86400
 TELEGRAM_TIMEOUT_SECONDS = 20
 TELEGRAM_MAX_ATTEMPTS = 5
 
+# robots.txt بتسمح بـ 200 طلب في الدقيقة: بنحط فاصل آمن بين الطلبات
+MIN_REQUEST_INTERVAL_SECONDS = 0.5
+PAGE_DELAY_SECONDS = 1.5
+
+HEADERS = {
+    "User-Agent": BOT_UA,
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7",
+}
 
 # تقسيم الأقسام لمجموعات. كل مجموعة بتشتغل في جوب لوحدها عشان التشغيل يخلص بسرعة.
 GROUPS = {
@@ -119,10 +133,12 @@ lock = threading.Lock()
 telegram_lock = threading.Lock()
 stats = {}
 stats_lock = threading.Lock()
+request_lock = threading.Lock()
+last_request_at = [0.0]
 
 
 def redact(text):
-    """تمسح توكن البوت من أي نص قبل طبعه (روابط requests بتشيل التوكن جواها)."""
+    """تمسح توكن البوت من أي نص قبل طبعه."""
     out = str(text)
     if BOT_TOKEN:
         out = out.replace(BOT_TOKEN, "***")
@@ -144,11 +160,33 @@ def load_config():
 
     return token, chat_id
 
+
 def extract_price(text):
     match = re.search(r"(\d+(?:,\d+)*(?:\.\d+)?)", text)
     if not match:
         return None
     return int(float(match.group(1).replace(",", "")))
+
+
+def fetch(url):
+    """طلب واحد بفاصل آمن بين الطلبات. يرجع (html, error)."""
+    with request_lock:
+        wait = MIN_REQUEST_INTERVAL_SECONDS - (time.time() - last_request_at[0])
+        if wait > 0:
+            time.sleep(wait)
+        last_request_at[0] = time.time()
+
+    try:
+        res = requests.get(url, headers=HEADERS, timeout=30)
+    except requests.RequestException as e:
+        return None, f"network: {type(e).__name__}: {redact(e)}"
+
+    if res.status_code != 200:
+        head = (res.text or "")[:100].replace("\n", " ")
+        return None, f"HTTP {res.status_code}: {head}"
+
+    return res.text, None
+
 
 def send_telegram(photo_url, caption):
     with telegram_lock:
@@ -197,73 +235,6 @@ def send_telegram(photo_url, caption):
         return False
 
 
-STEALTH_JS = """
-Object.defineProperty(navigator, 'webdriver', { get: () => undefined });
-Object.defineProperty(navigator, 'languages', { get: () => ['ar-EG', 'ar', 'en-US', 'en'] });
-Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
-window.chrome = window.chrome || { runtime: {} };
-try {
-  const originalQuery = window.navigator.permissions.query;
-  window.navigator.permissions.query = (parameters) => (
-    parameters.name === 'notifications'
-      ? Promise.resolve({ state: Notification.permission })
-      : originalQuery(parameters)
-  );
-} catch (e) {}
-"""
-
-
-def looks_blocked(page_tab):
-    """صفحة تحقق كلاودفلير ("Just a moment") بتبان من عنوانها."""
-    try:
-        title = page_tab.title() or ""
-    except Exception:
-        return True
-    low = title.lower()
-    return ("لحظة" in title) or ("just a moment" in low) or ("attention required" in low)
-
-
-def warm_up(page_tab, target_name):
-    """زيارة الصفحة الرئيسية الأول عشان ناخد كوكي التحقق قبل صفحات الأقسام."""
-    try:
-        page_tab.goto(SITE_ROOT, timeout=45000, wait_until="domcontentloaded")
-    except Exception as e:
-        print(f"[{target_name}] warm-up: فشل فتح الصفحة الرئيسية ({type(e).__name__})")
-        return False
-
-    for _ in range(8):
-        if not looks_blocked(page_tab):
-            print(f"[{target_name}] warm-up: الصفحة الرئيسية فتحت تمام")
-            return True
-        time.sleep(3)
-
-    print(f"[{target_name}] warm-up: لسه على صفحة التحقق بعد 24 ثانية")
-    return False
-
-
-def wait_for_products(page_tab):
-    """True لو كروت المنتجات ظهرت، مع استنّاء لو ظهرت صفحة تحقق كلاودفلير."""
-    try:
-        page_tab.wait_for_selector("article.prd", timeout=30000)
-        return True
-    except PlaywrightTimeoutError:
-        pass
-    except Exception:
-        return False
-
-    for _ in range(5):
-        if not looks_blocked(page_tab):
-            try:
-                page_tab.wait_for_selector("article.prd", timeout=10000)
-                return True
-            except PlaywrightTimeoutError:
-                return False
-            except Exception:
-                return False
-        time.sleep(3)
-    return False
-
-
 def run_scraper(target):
     base_url = target["url"]
     max_pages = target["max_pages"]
@@ -271,220 +242,145 @@ def run_scraper(target):
     max_price = target.get("max_price")
     sep = "&" if "?" in base_url else "?"
 
-    # تشغيل جلسة متصفح مستقلة داخل الـ Thread
-    with sync_playwright() as p:
-        # JUMIA_HEADLESS=0 يشغّل المتصفح بواجهة (تحت xvfb على GitHub Actions) وده أقل وضوحًا كبوت
-        headless = os.getenv("JUMIA_HEADLESS", "1").strip() != "0"
-        try:
-            browser = p.chromium.launch(
-                headless=headless,
-                args=[
-                    "--disable-blink-features=AutomationControlled",
-                    "--disable-dev-shm-usage",
-                    "--no-first-run",
-                    "--no-default-browser-check",
-                    "--lang=ar-EG",
-                ],
-            )
-        except Exception as e:
-            print(f"[{target_name}] ❌ تعذّر تشغيل المتصفح: {type(e).__name__}: {e}")
-            print(f"[{target_name}] لو Chromium مش متثبت، شغّل: playwright install chromium")
-            return
+    scan_sent = 0
+    page_errors = 0
+    empty_pages = 0
+    pages_read = 0
+    requests_made = 0
 
-        context = browser.new_context(
-            user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-            locale="ar-EG",
-            viewport={"width": 1366, "height": 900},
-            timezone_id="Africa/Cairo",
-            extra_http_headers={"Accept-Language": "ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7"},
-        )
-        context.add_init_script(STEALTH_JS)
-        page_tab = context.new_page()
+    try:
+        # تنظيف الروابط الأقدم من 24 ساعة
+        current_time = time.time()
+        with lock:
+            expired_links = [link for link, timestamp in sent.items() if current_time - timestamp > SEEN_TTL_SECONDS]
+            for link in expired_links:
+                del sent[link]
 
-        try:
-            # تنظيف الروابط الأقدم من 24 ساعة
-            current_time = time.time()
-            with lock:
-                expired_links = [link for link, timestamp in sent.items() if current_time - timestamp > SEEN_TTL_SECONDS]
-                for link in expired_links:
-                    del sent[link]
+        for page_num in range(1, max_pages + 1):
+            page_url = f"{base_url}{sep}page={page_num}"
+            print(f"\n[{target_name}] Scanning page {page_num}")
 
-            scan_sent = 0
-            page_errors = 0
-            empty_pages = 0
+            html, err = fetch(page_url)
+            requests_made += 1
 
-            warm_up(page_tab, target_name)
+            if html is None:
+                page_errors += 1
+                print(f"[{target_name}] Page {page_num}: {err}")
+                if "403" in (err or ""):
+                    print(f"[{target_name}] 403 غالبًا كلاودفلير: إما البوت مش معرّف نفسه أو الـ IP محجوب.")
+                continue
 
-            for page_num in range(1, max_pages + 1):
-                page_url = f"{base_url}{sep}page={page_num}"
-                print(f"\n[{target_name}] Scanning page {page_num}")
+            pages_read += 1
+            soup = BeautifulSoup(html, "html.parser")
+            products = soup.select("article.prd")
+            print(f"[{target_name}] Products found: {len(products)}")
 
-                # فتح الصفحة والانتظار حتى اكتمال الشبكة
+            if not products:
+                empty_pages += 1
+                print(f"[{target_name}] Page {page_num}: مفيش كروت منتجات، غالبًا دي آخر صفحة - بنوقف هنا.")
+                break
+
+            for p_elem in products:
                 try:
-                    page_tab.goto(page_url, timeout=30000, wait_until="domcontentloaded")
-                except PlaywrightTimeoutError as e:
-                    page_errors += 1
-                    print(f"[{target_name}] Page {page_num}: انتهت مهلة تحميل الصفحة ({e})")
-                    continue
-                except Exception as e:
-                    page_errors += 1
-                    print(f"[{target_name}] Page {page_num}: خطأ في فتح الصفحة ({type(e).__name__}: {e})")
-                    continue
+                    name_tag = p_elem.select_one("h3.name")
+                    price_tag = p_elem.select_one(".prc")
 
-                # انتظار ظهور المنتجات مع استنّاء بسيط لصفحة التحقق
-                try:
-                    products_ready = wait_for_products(page_tab)
-                except Exception as e:
-                    page_errors += 1
-                    print(f"[{target_name}] Page {page_num}: خطأ أثناء انتظار المنتجات ({type(e).__name__}: {e})")
-                    continue
+                    if not name_tag or not price_tag:
+                        continue
 
-                if not products_ready:
-                    # صفحة بدون كروت منتجات: إما آخر صفحة فاضية أو الصفحة محجوبة
-                    try:
-                        page_title = page_tab.title()
-                        html_len = len(page_tab.content())
-                    except Exception:
-                        page_title, html_len = "?", -1
+                    name = name_tag.text.strip()
 
-                    if page_num == 1:
-                        page_errors += 1
-                        print(
-                            f"[{target_name}] Page 1: مفيش كروت منتجات خالص "
-                            f"(title={page_title!r}, html_len={html_len}). "
-                            "الصفحة غالبًا محجوبة أو الكابتشا ظاهرة."
-                        )
+                    # استبعاد الكلمات المحظورة
+                    if any(word in name.lower() for word in EXCLUDED_WORDS):
+                        continue
+
+                    price = extract_price(price_tag.text)
+                    if price is None:
+                        continue
+
+                    discount_tag = p_elem.select_one(".bdg._dsct")
+                    discount_percent = 0
+                    if discount_tag:
+                        discount_text = discount_tag.text.strip()
+                        match = re.search(r"(\d+)", discount_text)
+                        if match:
+                            discount_percent = int(match.group(1))
+
+                    if max_price is not None:
+                        if price > max_price:
+                            continue
                     else:
-                        empty_pages += 1
-                        print(
-                            f"[{target_name}] Page {page_num}: مفيش كروت منتجات "
-                            f"(title={page_title!r}, html_len={html_len}). "
-                            "غالبًا خلصت نتائج البحث."
-                        )
-                    continue
+                        if discount_percent < MIN_DISCOUNT_PERCENT:
+                            continue
 
-                try:
-                    # عمل سكرول تدريجي لأسفل الصفحة لتحميل صور المنتجات بالكامل (Lazy Loading)
-                    for _ in range(4):
-                        page_tab.mouse.wheel(0, 800)
-                        time.sleep(0.5)
+                    link_tag = p_elem.select_one("a.core")
+                    if not link_tag:
+                        continue
 
-                    # قراءة الـ HTML بعد التحميل والسكرول
-                    html_content = page_tab.content()
-                    soup = BeautifulSoup(html_content, "html.parser")
-                    products = soup.select("article.prd")
+                    link = link_tag.get("href", "")
+                    if not link:
+                        continue
 
-                    print(f"[{target_name}] Products found: {len(products)}")
+                    if link.startswith("//"):
+                        link = "https:" + link
+                    elif not link.startswith("http"):
+                        link = SITE_ROOT + link
 
-                    if not products:
-                        empty_pages += 1
+                    img_tag = p_elem.select_one("img")
+                    if not img_tag:
+                        continue
 
-                    for p_elem in products:
-                        try:
-                            name_tag = p_elem.select_one("h3.name")
-                            price_tag = p_elem.select_one(".prc")
+                    img = img_tag.get("data-src") or img_tag.get("src")
+                    if not img or img.startswith("data:"):
+                        continue
 
-                            if not name_tag or not price_tag:
-                                continue
+                    # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال
+                    with lock:
+                        if link in sent:
+                            continue
+                        sent[link] = time.time()
 
-                            name = name_tag.text.strip()
+                    separator = "&" if "?" in link else "?"
+                    affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
 
-                            # استبعاد الكلمات المحظورة
-                            if any(word in name.lower() for word in EXCLUDED_WORDS):
-                                continue
+                    caption = (
+                        f"🔥 خصم جامد\n\n"
+                        f"🛍 الاسم:\n{name}\n\n"
+                        f"💰 السعر:\n{price} جنيه\n\n"
+                        f"🏷 الخصم:\n{discount_percent}%\n\n"
+                        f"🔗 الرابط:\n{affiliate_link}"
+                    )
 
-                            price = extract_price(price_tag.text)
-                            if price is None:
-                                continue
+                    print(f"[{target_name}] FOUND {discount_percent}% -> {name}")
 
-                            discount_tag = p_elem.select_one(".bdg._dsct")
-                            discount_percent = 0
-                            if discount_tag:
-                                discount_text = discount_tag.text.strip()
-                                match = re.search(r"(\d+)", discount_text)
-                                if match:
-                                    discount_percent = int(match.group(1))
+                    if send_telegram(img, caption):
+                        scan_sent += 1
+                    else:
+                        # الإرسال فشل: نرفع الحجز عشان نحاول تاني في الجولة الجاية
+                        with lock:
+                            sent.pop(link, None)
 
-                            if max_price is not None:
-                                if price > max_price:
-                                    continue
-                            else:
-                                if discount_percent < MIN_DISCOUNT_PERCENT:
-                                    continue
-
-                            link_tag = p_elem.select_one("a.core")
-                            if not link_tag:
-                                continue
-
-                            link = link_tag.get("href", "")
-                            if not link:
-                                continue
-
-                            if link.startswith("//"):
-                                link = "https:" + link
-                            elif not link.startswith("http"):
-                                link = SITE_ROOT + link
-
-                            img_tag = p_elem.select_one("img")
-                            if not img_tag:
-                                continue
-
-                            img = img_tag.get("data-src") or img_tag.get("src")
-                            if not img:
-                                continue
-
-                            # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال
-                            # عشان ثريد تاني ما يبعتوش في نفس اللحظة
-                            with lock:
-                                if link in sent:
-                                    continue
-                                sent[link] = time.time()
-
-                            separator = "&" if "?" in link else "?"
-                            affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
-
-                            caption = (
-                                f"🔥 خصم جامد\n\n"
-                                f"🛍 الاسم:\n{name}\n\n"
-                                f"💰 السعر:\n{price} جنيه\n\n"
-                                f"🏷 الخصم:\n{discount_percent}%\n\n"
-                                f"🔗 الرابط:\n{affiliate_link}"
-                            )
-
-                            print(f"[{target_name}] FOUND {discount_percent}% -> {name}")
-
-                            if send_telegram(img, caption):
-                                scan_sent += 1
-                            else:
-                                # الإرسال فشل: نرفع الحجز عشان نحاول تاني في الجولة الجاية
-                                with lock:
-                                    sent.pop(link, None)
-
-                            time.sleep(2)
-
-                        except Exception as e:
-                            print(f"[{target_name}] Product error:", e)
+                    time.sleep(2)
 
                 except Exception as e:
-                    page_errors += 1
-                    print(f"[{target_name}] Page error:", e)
+                    print(f"[{target_name}] Product error:", e)
 
-                time.sleep(2)
-        finally:
-            try:
-                context.close()
-                browser.close()
-            except Exception:
-                pass
+            time.sleep(PAGE_DELAY_SECONDS)
 
-    with stats_lock:
-        stats[target_name] = {
-            "pages": max_pages,
-            "page_errors": page_errors,
-            "empty_pages": empty_pages,
-            "sent": scan_sent,
-        }
-    print(f"[{target_name}] جولة واحدة خلصت: {scan_sent} رسالة، {page_errors} خطأ صفحة، {empty_pages} صفحة فاضية.")
+    finally:
+        with stats_lock:
+            stats[target_name] = {
+                "pages": max_pages,
+                "pages_read": pages_read,
+                "page_errors": page_errors,
+                "empty_pages": empty_pages,
+                "requests": requests_made,
+                "sent": scan_sent,
+            }
+        print(
+            f"[{target_name}] جولة واحدة خلصت: {scan_sent} رسالة، {page_errors} خطأ صفحة، "
+            f"{empty_pages} صفحة فاضية، {requests_made} طلب."
+        )
 
 
 def load_seen(path):
@@ -533,6 +429,7 @@ def main():
     sent.update(seen)
     print(f"🤖 جولة واحدة - المجموعة {args.group} - {len(targets)} قسم - ذاكرة {len(seen)} رابط"
           + (" - DRY RUN" if DRY_RUN else ""))
+    print(f"🪪 الهوية: {BOT_UA}")
 
     threads = []
     for target in targets:
@@ -548,12 +445,12 @@ def main():
         save_seen(seen_path)
 
     total_sent = sum(s["sent"] for s in stats.values())
-    total_pages = sum(s["pages"] for s in stats.values())
+    total_requests = sum(s["requests"] for s in stats.values())
     total_errors = sum(s["page_errors"] for s in stats.values())
     print("\n===== ملخص الجولة =====")
     for name, s in stats.items():
-        print(f"  {name}: صفحات {s['pages']} | مرسَل {s['sent']} | أخطاء {s['page_errors']} | فاضية {s['empty_pages']}")
-    print(f"الإجمالي: {total_pages} صفحة، {total_sent} رسالة، {total_errors} خطأ صفحة.")
+        print(f"  {name}: صفحات مقروءة {s['pages_read']} | مرسَل {s['sent']} | أخطاء {s['page_errors']} | فاضية {s['empty_pages']} | طلبات {s['requests']}")
+    print(f"الإجمالي: {total_requests} طلب، {total_sent} رسالة، {total_errors} خطأ صفحة.")
     return 0
 
 
