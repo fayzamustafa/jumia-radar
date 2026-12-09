@@ -89,6 +89,13 @@ TARGETS = [
         "max_pages": 3,
         "max_price": 650,
     },
+    {
+        "name": "LC Waikiki Sneakers",
+        "url": "https://www.jumia.com.eg/ar/sneakers/lc-waikiki/?sort=lowest-price",
+        "max_pages": 3,
+        # قاعدة القسم ده لوحده: سعر أقل من 600 جنيه أو خصم أعلى من 60% (أي واحدة فيهم تكفي)
+        "rule": {"price_under": 600, "discount_over": 60},
+    },
 ]
 
 SITE_ROOT = "https://www.jumia.com.eg"
@@ -123,7 +130,7 @@ GROUPS = {
     "a": ["DeFacto Jackets", "Colins Jackets", "DeFacto Pajama"],
     "b": ["DeFacto Jeans"],
     "c": ["DeFacto Women's Dress", "LC Waikiki Women's Jackets", "LC Waikiki Girl's Jackets"],
-    "d": ["LC Waikiki Men's Jackets", "LC Waikiki Boy's Jackets"],
+    "d": ["LC Waikiki Men's Jackets", "LC Waikiki Boy's Jackets", "LC Waikiki Sneakers"],
 }
 
 BOT_TOKEN = ""
@@ -324,6 +331,7 @@ def run_scraper(target):
     max_pages = target["max_pages"]
     target_name = target["name"]
     max_price = target.get("max_price")
+    custom_rule = target.get("rule")
     sep = "&" if "?" in base_url else "?"
 
     scan_sent = 0
@@ -390,7 +398,18 @@ def run_scraper(target):
                         if match:
                             discount_percent = int(match.group(1))
 
-                    if max_price is not None:
+                    if custom_rule is not None:
+                        price_ok = (
+                            "price_under" in custom_rule
+                            and price < custom_rule["price_under"]
+                        )
+                        discount_ok = (
+                            "discount_over" in custom_rule
+                            and discount_percent > custom_rule["discount_over"]
+                        )
+                        if not (price_ok or discount_ok):
+                            continue
+                    elif max_price is not None:
                         if price > max_price:
                             continue
                     else:
