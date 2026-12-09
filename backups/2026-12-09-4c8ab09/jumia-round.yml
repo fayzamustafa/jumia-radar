@@ -1,0 +1,90 @@
+name: jumia-round
+
+# جولة واحدة من بوت عروض Jumia. مفيش schedule هنا بالطلب: التشغيل يدوي أو من
+# cron-job.org لما يتقال. كل تشغيل بياخد مجموعة أقسام واحدة بس عشان يقصر.
+
+on:
+  workflow_dispatch:
+    inputs:
+      groups:
+        description: "المجموعات المطلوبة مفصولة بفاصلة (a,b,c,d)"
+        default: "a,b,c,d"
+      dry_run:
+        description: "1 = يعرض اللي هيتبعت من غير ما يبعت"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jumia-round
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      groups: ${{ steps.split.outputs.groups }}
+    steps:
+      - id: split
+        env:
+          WANTED: ${{ inputs.groups }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          wanted = [g.strip() for g in os.environ.get("WANTED", "a,b,c,d").split(",") if g.strip()]
+          print("groups=" + json.dumps(wanted))
+          PY
+
+  scan:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      BOT_TOKEN: ${{ secrets.JUMIA_TELEGRAM_TOKEN }}
+      CHAT_ID: ${{ secrets.JUMIA_CHAT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -q -r requirements-jumia.txt
+
+      - name: One round (group ${{ matrix.group }})
+        run: |
+          if [ "${{ inputs.dry_run }}" = "1" ]; then
+            python jumia_round.py --group ${{ matrix.group }} --dry-run
+          else
+            python jumia_round.py --group ${{ matrix.group }}
+          fi
+
+      - name: Save repeat memory
+        if: ${{ always() && inputs.dry_run != '1' }}
+        run: |
+          FILE="jumia_seen_${{ matrix.group }}.json"
+          if [ ! -f "$FILE" ]; then
+            echo "مفيش ملف ذاكرة للجروب ده - مفيش حاجة تتسجل."
+            exit 0
+          fi
+          # بنقارن مجموعة العروض اللي اتشافت بس، مش التوقيت: لو مفيش عرض جديد
+          # يبقى مفيش كوميت، عشان الأربع جروبات ميتخانقوش على نفس الفرع كل جولة.
+          if git cat-file -e "HEAD:$FILE" 2>/dev/null; then
+            NOW=$(python3 -c "import json,sys;print(json.dumps(json.load(open(sys.argv[1])).get('seen',{}),sort_keys=True,ensure_ascii=False))" "$FILE")
+            WAS=$(git show "HEAD:$FILE" | python3 -c "import json,sys;print(json.dumps(json.load(sys.stdin).get('seen',{}),sort_keys=True,ensure_ascii=False))")
+            if [ "$NOW" = "$WAS" ]; then
+              echo "مفيش عروض جديدة في الجروب ده - مش هعمل كوميت."
+              exit 0
+            fi
+          fi
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add -f "$FILE"
+          git commit -qm "jumia seen (group ${{ matrix.group }})"
+          for i in 1 2 3 4 5; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep $((RANDOM % 6 + 2)); done

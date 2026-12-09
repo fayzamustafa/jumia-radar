@@ -1,0 +1,83 @@
+name: jumia-backup
+
+# نسخة احتياطية يومية من ملفات البوت نفسها (السكربت والووركفلو) في فولدر بتاريخ اليوم.
+# مش بيلمس الملفات الشغالة، ومش بيعمل تشغيل لجولة: بيبعت كوميت واحد صغير بعد ما يستنى
+# أي جولة شغالة تخلص، عشان ميعطلش الجولات اللي كل دقيقتين.
+
+on:
+  schedule:
+    # 02:17 UTC = 04:17 بتوقيت القاهرة، وقت هادي
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jumia-backup
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Wait until no jumia-round run is in progress
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 24); do
+            COUNT=$(curl -s -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/jumia-round.yml/runs?status=in_progress&per_page=1" \
+              | python3 -c "import json,sys;print(len(json.load(sys.stdin).get('workflow_runs',[])))")
+            if [ "$COUNT" = "0" ]; then
+              echo "مفيش جولة شغالة - نكمل."
+              exit 0
+            fi
+            echo "في جولة شغالة، هستنى 10 ثواني (محاولة $i)."
+            sleep 10
+          done
+          echo "لسه في جولة شغالة بعد 4 دقايق - بنكمل برضه، الكوميت صغير ومش هيعطل حاجة."
+
+      - name: Write dated snapshot
+        run: |
+          set -e
+          SHA=$(git rev-parse --short HEAD)
+          DAY=$(date -u +%Y-%m-%d)
+          DEST="backups/${DAY}-${SHA}"
+          mkdir -p "$DEST" backups/latest
+          # الملفات اللي بنحتفظ بيها: السكربت والووركفلوين. مفيش توكنات ولا شات ولا ملفات حالة.
+          cp jumia_round.py "$DEST/jumia_round.py"
+          cp .github/workflows/jumia-round.yml "$DEST/jumia-round.yml"
+          cp .github/workflows/jumia-backup.yml "$DEST/jumia-backup.yml"
+          cp jumia_round.py backups/latest/jumia_round.py
+          cp .github/workflows/jumia-round.yml backups/latest/jumia-round.yml
+          cp .github/workflows/jumia-backup.yml backups/latest/jumia-backup.yml
+          {
+            echo "# نسخة احتياطية - ${DAY}"
+            echo ""
+            echo "- الكوميت اللي اتصورت منه: ${SHA}"
+            echo "- التاريخ: ${DAY} (UTC)"
+            echo ""
+            echo "الملفات: jumia_round.py (السكربت)، jumia-round.yml (جولة كل دقيقتين)، jumia-backup.yml (النسخ الاحتياطي)."
+            echo "مفيش توكنات ولا معرّفات شات ولا ملفات حالة في النسخة دي."
+          } > "$DEST/README.md"
+          echo "DEST=$DEST" >> "$GITHUB_ENV"
+
+      - name: Commit snapshot
+        run: |
+          set -e
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add backups/
+          if git diff --cached --quiet; then
+            echo "مفيش تغيير في الملفات - مش هعمل كوميت."
+            exit 0
+          fi
+          git commit -qm "backup: ${DEST}"
+          for i in 1 2 3 4 5; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && break
+            sleep $((RANDOM % 6 + 2))
+          done
