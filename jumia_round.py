@@ -385,6 +385,33 @@ def fetch(url):
     return html, err
 
 
+def product_in_stock(url):
+    """حالة المخزون من صفحة المنتج نفسها: (True/False, سبب).
+
+    القاعدة: زرار إضافة للسلة شغّال = متوفر، زرار معطّل = خلص.
+    ولو الصفحة مش راضية تفتح أو الحالة مش واضحة: False (مش بنبعت ومش بنخمّن).
+    """
+    html, err = fetch(url)
+    if html is None:
+        return False, f"الصفحة مش راضية تفتح ({err})"
+
+    soup = BeautifulSoup(html, "html.parser")
+    box = soup.find(id="add-to-cart")
+    if box is None:
+        return False, "مفيش زرار إضافة للسلة في الصفحة"
+
+    button = box if box.name == "button" else box.find("button")
+    if button is None:
+        return False, "مفيش زرار إضافة للسلة جوّه خانة الشراء"
+
+    classes = [str(c) for c in (button.get("class") or [])]
+    if button.has_attr("disabled") or "disabled" in classes:
+        return False, "خلص من المخزن (زرار الإضافة معطّل)"
+    if "add" not in classes:
+        return False, f"زرار الإضافة مش واضح (class: {' '.join(classes)})"
+    return True, ""
+
+
 def send_telegram(photo_url, caption):
     with telegram_lock:
         usable = [t for t in CHAT_TARGETS if t["ok"]]
@@ -560,30 +587,42 @@ def run_scraper(target):
                     if not img or img.startswith("data:"):
                         continue
 
+                    # المنتجات اللي في NEVER_REPEAT_PRODUCT_IDS اتبعتت قبل كده والمستخدم
+                    # مش عايزها تتكرر تاني نهائيًا: بتتخطى على طول، مفيش استثناء ومفيش
+                    # صلاحية 24 ساعة زي باقي المنتجات.
+                    pid = product_id_from_link(link)
+                    if pid in NEVER_REPEAT_PRODUCT_IDS:
+                        print(f"[{target_name}] ⛔ id {pid} ممنوع من التكرار نهائيًا - مش هيتبعت: {name}")
+                        continue
+
                     # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال.
                     # الجواكت والسنيكرز بس بيعدّوا الفلتر لو اتبعتوا في جولة سابقة،
-                    # ما عدا المنتجات اللي في NEVER_REPEAT_PRODUCT_IDS.
+                    # ما عدا منتجات PRICE_UNLOCK_PRODUCT_IDS اللي بتستنى نزول السعر.
                     # والتكرار جوه الجولة نفسها لسه ممنوع لكل حاجة.
                     kind_exempt = is_always_repeat(target_name, name)
-                    pid = product_id_from_link(link)
                     price_limit = PRICE_UNLOCK_PRODUCT_IDS.get(pid)
-                    if pid in NEVER_REPEAT_PRODUCT_IDS:
-                        id_blocked = True
-                        blocked_note = f"id {pid}"
-                    elif price_limit is not None:
+                    if price_limit is not None:
                         id_blocked = price > price_limit
                         blocked_note = f"id {pid} - السعر {price} أعلى من {price_limit}"
                     else:
                         id_blocked = False
                         blocked_note = ""
                     repeat_ok = kind_exempt and not id_blocked and link in carried
+
+                    if link in sent and not repeat_ok:
+                        if kind_exempt and id_blocked and link in carried:
+                            print(f"[{target_name}] ⛔ مستثنى من إعفاء التكرار ({blocked_note}) - مش هيتبعت تاني: {name}")
+                        continue
+
+                    # المخزون: بنسأل صفحة المنتج بس للحاجات اللي وصلت لهنا وهتتبعت فعلاً
+                    in_stock, stock_note = product_in_stock(link)
+                    if not in_stock:
+                        print(f"[{target_name}] ⛔ مش هيتبعت - {stock_note}: {name}")
+                        continue
+
                     with lock:
                         if link in sent and not repeat_ok:
-                            if kind_exempt and id_blocked and link in carried:
-                                print(f"[{target_name}] ⛔ مستثنى من إعفاء التكرار ({blocked_note}) - مش هيتبعت تاني: {name}")
                             continue
-                        # بعد الإرسال في الجولة دي مبقاش استثناء: نفس الرابط مش هيتبعت
-                        # مرتين في نفس الجولة حتى لو الكارت اتكرر في الصفحة.
                         carried.discard(link)
                         sent[link] = time.time()
                     if repeat_ok:
