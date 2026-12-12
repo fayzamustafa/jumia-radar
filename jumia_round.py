@@ -204,6 +204,23 @@ NOT_SNEAKER_NAME_WORDS = FOOTWEAR_EXCLUDED_WORDS + [
 ]
 
 
+# منتجات معيّنة اختارها المستخدم (13 ديسمبر): مش هتتكرر حتى لو جاكيت أو سنيكر.
+# المطابقة بالـ id اللي في آخر لينك المنتج (مثال: ...-134689105.html أو ...-mpg3963696.html).
+NEVER_REPEAT_PRODUCT_IDS = {
+    "134689105", "135074812", "mpg3963696", "134688546", "mpg3971780",
+    "134691266", "134772275", "135146419", "134692263", "134770890",
+    "135341472", "130594739", "135541550", "135543536", "134043053",
+}
+
+PRODUCT_ID_RE = re.compile(r"-((?:mpg)?\d+)\.html(?:$|[?#])")
+
+
+def product_id_from_link(link):
+    """الـ id الرقمي اللي في آخر لينك المنتج، أو نص فاضي لو مش موجود."""
+    match = PRODUCT_ID_RE.search(link or "")
+    return match.group(1) if match else ""
+
+
 def name_has_word(low_name, words):
     """مطابقة كلمة كاملة للإنجليزي، ومطابقة نص عادي للعربي."""
     for word in words:
@@ -536,11 +553,17 @@ def run_scraper(target):
                         continue
 
                     # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال.
-                    # الجواكت والسنيكرز بس بيعدّوا الفلتر لو كانوا اتبعتوا في جولة سابقة،
+                    # الجواكت والسنيكرز بس بيعدّوا الفلتر لو اتبعتوا في جولة سابقة،
+                    # ما عدا المنتجات اللي في NEVER_REPEAT_PRODUCT_IDS.
                     # والتكرار جوه الجولة نفسها لسه ممنوع لكل حاجة.
-                    repeat_ok = is_always_repeat(target_name, name) and link in carried
+                    kind_exempt = is_always_repeat(target_name, name)
+                    pid = product_id_from_link(link)
+                    id_blocked = pid in NEVER_REPEAT_PRODUCT_IDS
+                    repeat_ok = kind_exempt and not id_blocked and link in carried
                     with lock:
                         if link in sent and not repeat_ok:
+                            if kind_exempt and id_blocked and link in carried:
+                                print(f"[{target_name}] ⛔ مستثنى من إعفاء التكرار (id {pid}) - مش هيتبعت تاني: {name}")
                             continue
                         # بعد الإرسال في الجولة دي مبقاش استثناء: نفس الرابط مش هيتبعت
                         # مرتين في نفس الجولة حتى لو الكارت اتكرر في الصفحة.
