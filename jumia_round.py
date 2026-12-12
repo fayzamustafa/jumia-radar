@@ -167,12 +167,75 @@ GROUPS = {
     "d": ["LC Waikiki Men's Jackets", "LC Waikiki Boy's Jackets", "LC Waikiki Sneakers", "LC Waikiki Sneaker Search"],
 }
 
+# ===== استثناء الجواكت والسنيكرز من فلتر التكرار (بطلب المستخدم، 13 ديسمبر 2026) =====
+# المنتجات من الأقسام دي بتتبعت كل جولة حتى لو اتبعتت في جولة قبل كده.
+# باقي الأقسام (جينز/بيجاما/فستان/بوتات) زي ما هي على فلتر التكرار العادي.
+# والمنتج نفسه لازم يكون جاكيت أو سنيكر فعلاً: الشباشب والصنادل والسلايدات
+# واللوفرات بتفضل على الفلتر العادي حتى لو نزلت في قسم سنيكرز.
+ALWAYS_REPEAT_SECTIONS = {
+    # اسم القسم زي ما هو في TARGETS -> نوع المنتج اللي بيتعفى
+    "DeFacto Jackets": "jacket",
+    "Colins Jackets": "jacket",
+    "LC Waikiki Women's Jackets": "jacket",
+    "LC Waikiki Girl's Jackets": "jacket",
+    "LC Waikiki Men's Jackets": "jacket",
+    "LC Waikiki Boy's Jackets": "jacket",
+    "LC Waikiki Sneakers": "sneaker",
+    "LC Waikiki Sneaker Search": "sneaker",
+}
+
+JACKET_NAME_WORDS = [
+    # "puffer" لوحدها مش كفاية: بتوصف جاكيت أو صدرية، فبنعتمد على الكلمة اللي بتحدد النوع
+    "jacket", "jackets", "coat", "coats", "parka", "parkas",
+    "bomber", "windbreaker", "windbreakers", "anorak", "trench", "outerwear",
+    "جاكيت", "جاكت", "جاكيتات", "معطف", "بالطو",
+]
+
+SNEAKER_NAME_WORDS = [
+    "sneaker", "sneakers", "trainer", "trainers", "sport shoe", "sport shoes",
+    "running shoe", "running shoes", "shoe", "shoes",
+    "كوتشي", "كوتشيات", "سنيكرز", "سنيكر", "جزمة", "جزم", "حذاء", "أحذية", "احذية",
+]
+
+# أي منتج فيه الكلمات دي مش سنيكر حتى لو نزل في قسم سنيكرز
+NOT_SNEAKER_NAME_WORDS = FOOTWEAR_EXCLUDED_WORDS + [
+    "loafer", "loafers", "moccasin", "moccasins", "ballerina", "ballet",
+    "لوفر", "موكاسين", "باليرينا",
+]
+
+
+def name_has_word(low_name, words):
+    """مطابقة كلمة كاملة للإنجليزي، ومطابقة نص عادي للعربي."""
+    for word in words:
+        if word.isascii():
+            if re.search(r"(?<![a-z])" + re.escape(word) + r"(?![a-z])", low_name):
+                return True
+        elif word in low_name:
+            return True
+    return False
+
+
+def is_always_repeat(target_name, product_name):
+    """الجواكت والسنيكرز بس: True يعني المنتج بيتعفى من فلتر التكرار."""
+    kind = ALWAYS_REPEAT_SECTIONS.get(target_name)
+    if not kind:
+        return False
+    low = (product_name or "").lower()
+    if kind == "jacket":
+        return name_has_word(low, JACKET_NAME_WORDS)
+    if name_has_word(low, NOT_SNEAKER_NAME_WORDS):
+        return False
+    return name_has_word(low, SNEAKER_NAME_WORDS)
+
+
 BOT_TOKEN = ""
 CHAT_TARGETS = []
 DRY_RUN = False
 chat_stats = {}
 
 sent = {}
+# الروابط اللي كانت محفوظة من جولات سابقة (قبل ما الجولة دي تحجز أي حاجة)
+carried = set()
 lock = threading.Lock()
 telegram_lock = threading.Lock()
 stats = {}
@@ -472,11 +535,19 @@ def run_scraper(target):
                     if not img or img.startswith("data:"):
                         continue
 
-                    # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال
+                    # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال.
+                    # الجواكت والسنيكرز بس بيعدّوا الفلتر لو كانوا اتبعتوا في جولة سابقة،
+                    # والتكرار جوه الجولة نفسها لسه ممنوع لكل حاجة.
+                    repeat_ok = is_always_repeat(target_name, name) and link in carried
                     with lock:
-                        if link in sent:
+                        if link in sent and not repeat_ok:
                             continue
+                        # بعد الإرسال في الجولة دي مبقاش استثناء: نفس الرابط مش هيتبعت
+                        # مرتين في نفس الجولة حتى لو الكارت اتكرر في الصفحة.
+                        carried.discard(link)
                         sent[link] = time.time()
+                    if repeat_ok:
+                        print(f"[{target_name}] 🔁 استثناء التكرار (جاكيت/سنيكر) - بيتبعت تاني: {name}")
 
                     separator = "&" if "?" in link else "?"
                     affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
@@ -565,6 +636,7 @@ def main():
 
     seen = load_seen(seen_path)
     sent.update(seen)
+    carried.update(seen)
     print(f"🤖 جولة واحدة - المجموعة {args.group} - {len(targets)} قسم - ذاكرة {len(seen)} رابط"
           + (" - DRY RUN" if DRY_RUN else ""))
     print(f"🪪 الهوية: {BOT_UA}")
