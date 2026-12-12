@@ -214,6 +214,12 @@ NEVER_REPEAT_PRODUCT_IDS = {
 
 PRODUCT_ID_RE = re.compile(r"-((?:mpg)?\d+)\.html(?:$|[?#])")
 
+# منتجات معيّنة بتفضل ممنوعة من التكرار، إلا لو السعر نزل لحد السعر ده أو أقل (بطلب المستخدم، 13 ديسمبر).
+PRICE_UNLOCK_PRODUCT_IDS = {
+    "135305752": 800,
+    "135305767": 800,
+}
+
 
 def product_id_from_link(link):
     """الـ id الرقمي اللي في آخر لينك المنتج، أو نص فاضي لو مش موجود."""
@@ -558,12 +564,21 @@ def run_scraper(target):
                     # والتكرار جوه الجولة نفسها لسه ممنوع لكل حاجة.
                     kind_exempt = is_always_repeat(target_name, name)
                     pid = product_id_from_link(link)
-                    id_blocked = pid in NEVER_REPEAT_PRODUCT_IDS
+                    price_limit = PRICE_UNLOCK_PRODUCT_IDS.get(pid)
+                    if pid in NEVER_REPEAT_PRODUCT_IDS:
+                        id_blocked = True
+                        blocked_note = f"id {pid}"
+                    elif price_limit is not None:
+                        id_blocked = price > price_limit
+                        blocked_note = f"id {pid} - السعر {price} أعلى من {price_limit}"
+                    else:
+                        id_blocked = False
+                        blocked_note = ""
                     repeat_ok = kind_exempt and not id_blocked and link in carried
                     with lock:
                         if link in sent and not repeat_ok:
                             if kind_exempt and id_blocked and link in carried:
-                                print(f"[{target_name}] ⛔ مستثنى من إعفاء التكرار (id {pid}) - مش هيتبعت تاني: {name}")
+                                print(f"[{target_name}] ⛔ مستثنى من إعفاء التكرار ({blocked_note}) - مش هيتبعت تاني: {name}")
                             continue
                         # بعد الإرسال في الجولة دي مبقاش استثناء: نفس الرابط مش هيتبعت
                         # مرتين في نفس الجولة حتى لو الكارت اتكرر في الصفحة.
