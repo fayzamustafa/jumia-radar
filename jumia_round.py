@@ -130,6 +130,13 @@ TARGETS = [
         "rule": {"price_under": 600, "discount_over": 60},
         "exclude": FOOTWEAR_EXCLUDED_WORDS,
     },
+    {
+        # قسم ترينديول (بطلب المستخدم، 13 ديسمبر 2026): صفحة واحدة كل جولة بس
+        # عشان ميعملش زحمة. الشرط جاي من فلتر ماركة ترينديول فوق: خصم فوق 80% أو سعر أقل من 300 جنيه.
+        "name": "Trendyol",
+        "url": "https://www.jumia.com.eg/ar/catalog/?q=trendyol&sort=lowest-price",
+        "max_pages": 1,
+    },
 ]
 
 SITE_ROOT = "https://www.jumia.com.eg"
@@ -162,7 +169,7 @@ HEADERS = {
 # تقسيم الأقسام لمجموعات. كل مجموعة بتشتغل في جوب لوحدها عشان التشغيل يخلص بسرعة.
 GROUPS = {
     "a": ["DeFacto Jackets", "Colins Jackets", "DeFacto Pajama", "LC Waikiki Boots"],
-    "b": ["DeFacto Jeans"],
+    "b": ["DeFacto Jeans", "Trendyol"],
     "c": ["DeFacto Women's Dress", "LC Waikiki Women's Jackets", "LC Waikiki Girl's Jackets"],
     "d": ["LC Waikiki Men's Jackets", "LC Waikiki Boy's Jackets", "LC Waikiki Sneakers", "LC Waikiki Sneaker Search"],
 }
