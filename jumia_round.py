@@ -167,43 +167,6 @@ GROUPS = {
     "d": ["LC Waikiki Men's Jackets", "LC Waikiki Boy's Jackets", "LC Waikiki Sneakers", "LC Waikiki Sneaker Search"],
 }
 
-# ===== استثناء الجواكت والسنيكرز من فلتر التكرار (بطلب المستخدم، 13 ديسمبر 2026) =====
-# المنتجات من الأقسام دي بتتبعت كل جولة حتى لو اتبعتت في جولة قبل كده.
-# باقي الأقسام (جينز/بيجاما/فستان/بوتات) زي ما هي على فلتر التكرار العادي.
-# والمنتج نفسه لازم يكون جاكيت أو سنيكر فعلاً: الشباشب والصنادل والسلايدات
-# واللوفرات بتفضل على الفلتر العادي حتى لو نزلت في قسم سنيكرز.
-ALWAYS_REPEAT_SECTIONS = {
-    # اسم القسم زي ما هو في TARGETS -> نوع المنتج اللي بيتعفى
-    "DeFacto Jackets": "jacket",
-    "Colins Jackets": "jacket",
-    "LC Waikiki Women's Jackets": "jacket",
-    "LC Waikiki Girl's Jackets": "jacket",
-    "LC Waikiki Men's Jackets": "jacket",
-    "LC Waikiki Boy's Jackets": "jacket",
-    "LC Waikiki Sneakers": "sneaker",
-    "LC Waikiki Sneaker Search": "sneaker",
-}
-
-JACKET_NAME_WORDS = [
-    # "puffer" لوحدها مش كفاية: بتوصف جاكيت أو صدرية، فبنعتمد على الكلمة اللي بتحدد النوع
-    "jacket", "jackets", "coat", "coats", "parka", "parkas",
-    "bomber", "windbreaker", "windbreakers", "anorak", "trench", "outerwear",
-    "جاكيت", "جاكت", "جاكيتات", "معطف", "بالطو",
-]
-
-SNEAKER_NAME_WORDS = [
-    "sneaker", "sneakers", "trainer", "trainers", "sport shoe", "sport shoes",
-    "running shoe", "running shoes", "shoe", "shoes",
-    "كوتشي", "كوتشيات", "سنيكرز", "سنيكر", "جزمة", "جزم", "حذاء", "أحذية", "احذية",
-]
-
-# أي منتج فيه الكلمات دي مش سنيكر حتى لو نزل في قسم سنيكرز
-NOT_SNEAKER_NAME_WORDS = FOOTWEAR_EXCLUDED_WORDS + [
-    "loafer", "loafers", "moccasin", "moccasins", "ballerina", "ballet",
-    "لوفر", "موكاسين", "باليرينا",
-]
-
-
 # منتجات معيّنة اختارها المستخدم (13 ديسمبر): مش هتتكرر حتى لو جاكيت أو سنيكر.
 # المطابقة بالـ id اللي في آخر لينك المنتج (مثال: ...-134689105.html أو ...-mpg3963696.html).
 NEVER_REPEAT_PRODUCT_IDS = {
@@ -223,34 +186,36 @@ PRICE_UNLOCK_PRODUCT_IDS = {
 }
 
 
+# ===== ماركة ترينديول (بطلب المستخدم، 13 ديسمبر 2026) =====
+# أي منتج ماركته ترينديول بيتبعت لو الخصم فوق 80% أو السعر أقل من 300 جنيه،
+# بدل شرط القسم اللي ظهر فيه. باقي الفلاتر شغالة عليه زي أي منتج تاني:
+# قايمة NEVER_REPEAT_PRODUCT_IDS، وقاعدة PRICE_UNLOCK_PRODUCT_IDS، وفلتر التكرار، والمخزون.
+TRENDYOL_BRANDS = {"trendyol", "trendyolmilla"}
+TRENDYOL_DISCOUNT_OVER = 80
+TRENDYOL_PRICE_UNDER = 300
+BRAND_ATTRS = ("data-ga4-item_brand", "data-moengage-brand_name")
+
+
+def brand_from_card(p_elem):
+    """ماركة المنتج من كارت القائمة: data-ga4-item_brand أو data-moengage-brand_name."""
+    for tag in [p_elem] + p_elem.find_all(True):
+        for attr in BRAND_ATTRS:
+            value = tag.get(attr)
+            if value and str(value).strip():
+                return str(value).strip()
+    return ""
+
+
+def is_trendyol_brand(brand):
+    """ترينديول من خانة الماركة بس، مش من اسم المنتج."""
+    low = (brand or "").strip().lower().replace(" ", "")
+    return low in TRENDYOL_BRANDS or low.startswith("trendyol")
+
+
 def product_id_from_link(link):
     """الـ id الرقمي اللي في آخر لينك المنتج، أو نص فاضي لو مش موجود."""
     match = PRODUCT_ID_RE.search(link or "")
     return match.group(1) if match else ""
-
-
-def name_has_word(low_name, words):
-    """مطابقة كلمة كاملة للإنجليزي، ومطابقة نص عادي للعربي."""
-    for word in words:
-        if word.isascii():
-            if re.search(r"(?<![a-z])" + re.escape(word) + r"(?![a-z])", low_name):
-                return True
-        elif word in low_name:
-            return True
-    return False
-
-
-def is_always_repeat(target_name, product_name):
-    """الجواكت والسنيكرز بس: True يعني المنتج بيتعفى من فلتر التكرار."""
-    kind = ALWAYS_REPEAT_SECTIONS.get(target_name)
-    if not kind:
-        return False
-    low = (product_name or "").lower()
-    if kind == "jacket":
-        return name_has_word(low, JACKET_NAME_WORDS)
-    if name_has_word(low, NOT_SNEAKER_NAME_WORDS):
-        return False
-    return name_has_word(low, SNEAKER_NAME_WORDS)
 
 
 BOT_TOKEN = ""
@@ -260,6 +225,7 @@ chat_stats = {}
 
 sent = {}
 # الروابط اللي كانت محفوظة من جولات سابقة (قبل ما الجولة دي تحجز أي حاجة)
+# بقت بتستخدم في قاعدة الـ 800 جنيه بس: المنتج اللي اتبعت قبل كده مبيتبعتش تاني إلا لو نزل سعره.
 carried = set()
 lock = threading.Lock()
 telegram_lock = threading.Lock()
@@ -548,7 +514,15 @@ def run_scraper(target):
                         if match:
                             discount_percent = int(match.group(1))
 
-                    if custom_rule is not None:
+                    brand = brand_from_card(p_elem)
+                    if is_trendyol_brand(brand):
+                        # ترينديول: خصم فوق 80% أو سعر أقل من 300 جنيه
+                        if not (
+                            discount_percent > TRENDYOL_DISCOUNT_OVER
+                            or price < TRENDYOL_PRICE_UNDER
+                        ):
+                            continue
+                    elif custom_rule is not None:
                         price_ok = (
                             "price_under" in custom_rule
                             and price < custom_rule["price_under"]
@@ -596,22 +570,16 @@ def run_scraper(target):
                         continue
 
                     # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال.
-                    # الجواكت والسنيكرز بس بيعدّوا الفلتر لو اتبعتوا في جولة سابقة،
-                    # ما عدا منتجات PRICE_UNLOCK_PRODUCT_IDS اللي بتستنى نزول السعر.
-                    # والتكرار جوه الجولة نفسها لسه ممنوع لكل حاجة.
-                    kind_exempt = is_always_repeat(target_name, name)
+                    # مفيش استثناء للجواكت والسنيكرز خلاص (بطلب المستخدم، 13 ديسمبر 2026):
+                    # كل منتج بيتبعت مرة واحدة في مدة الذاكرة زي باقي الأقسام.
+                    # منتجات PRICE_UNLOCK_PRODUCT_IDS لسه ممنوعة من التكرار إلا لو السعر نزل.
+                    # والتكرار جوه الجولة نفسها ممنوع لكل حاجة.
                     price_limit = PRICE_UNLOCK_PRODUCT_IDS.get(pid)
-                    if price_limit is not None:
-                        id_blocked = price > price_limit
-                        blocked_note = f"id {pid} - السعر {price} أعلى من {price_limit}"
-                    else:
-                        id_blocked = False
-                        blocked_note = ""
-                    repeat_ok = kind_exempt and not id_blocked and link in carried
+                    if price_limit is not None and link in carried and price > price_limit:
+                        print(f"[{target_name}] ⛔ id {pid} - السعر {price} أعلى من {price_limit}، مش هيتبعت تاني: {name}")
+                        continue
 
-                    if link in sent and not repeat_ok:
-                        if kind_exempt and id_blocked and link in carried:
-                            print(f"[{target_name}] ⛔ مستثنى من إعفاء التكرار ({blocked_note}) - مش هيتبعت تاني: {name}")
+                    if link in sent:
                         continue
 
                     # المخزون: بنسأل صفحة المنتج بس للحاجات اللي وصلت لهنا وهتتبعت فعلاً
@@ -621,12 +589,9 @@ def run_scraper(target):
                         continue
 
                     with lock:
-                        if link in sent and not repeat_ok:
+                        if link in sent:
                             continue
-                        carried.discard(link)
                         sent[link] = time.time()
-                    if repeat_ok:
-                        print(f"[{target_name}] 🔁 استثناء التكرار (جاكيت/سنيكر) - بيتبعت تاني: {name}")
 
                     separator = "&" if "?" in link else "?"
                     affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
