@@ -11,6 +11,8 @@
 6. السحب بقى requests + BeautifulSoup بدل متصفح: جميا نفسها في robots.txt بتسمح بالسكرابينج
    لو الـ user-agent معرّف نفسه كبوت ومالكه واضح، وبتمنع الـ user-agents المزيفة.
    عشان كده البوت بيعلن نفسه بـ BOT_UA بدل ما يتنكر كروم.
+7. قائمة «ابعت كل جولة» في ملف jumia_always_send.json: منتجات معيّنة بتتبعت في كل جولة
+   بتظهر فيها من غير انتظار الـ24 ساعة (بطلب المستخدم، 15 ديسمبر 2026).
 
 التشغيل:
   python jumia_round.py --group a
@@ -183,6 +185,33 @@ NEVER_REPEAT_PRODUCT_IDS = {
 }
 
 PRODUCT_ID_RE = re.compile(r"-((?:mpg)?\d+)\.html(?:$|[?#])")
+
+# ===== قائمة «ابعت كل جولة» (بطلب المستخدم، 15 ديسمبر 2026) =====
+# المنتجات اللي في الملف ده بتتبعت في كل جولة بتظهر فيها، من غير انتظار الـ24 ساعة.
+# شرط القسم (السعر/الخصم) وفلتر المخزون لسه شغالين عليها زي أي منتج تاني.
+# القايمة في ملف إعدادات منفصل عشان تتعدل من غير ما نلمس السكربت.
+ALWAYS_SEND_CONFIG_PATH = "jumia_always_send.json"
+
+
+def load_always_send(path=ALWAYS_SEND_CONFIG_PATH):
+    """أرقام المنتجات اللي المفروض تتبعت كل جولة، من ملف الإعدادات."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        print(f"ℹ️ مفيش ملف {path}: مفيش استثناءات «ابعت كل جولة».")
+        return set()
+    except Exception as e:
+        print(f"⚠️ مقدرتش أقرأ {path}:", e)
+        return set()
+    raw = data.get("product_ids") if isinstance(data, dict) else data
+    if not isinstance(raw, list):
+        return set()
+    return {str(x).strip() for x in raw if str(x).strip()}
+
+
+ALWAYS_SEND_PRODUCT_IDS = load_always_send()
+ROUND_STARTED_AT = time.time()
 
 # منتجات معيّنة بتفضل ممنوعة من التكرار، إلا لو السعر نزل لحد السعر ده أو أقل (بطلب المستخدم، 13 ديسمبر).
 # 799 معناها "أقل من 800" لأن الأسعار أعداد صحيحة.
@@ -585,6 +614,15 @@ def run_scraper(target):
                     if price_limit is not None and link in carried and price > price_limit:
                         print(f"[{target_name}] ⛔ id {pid} - السعر {price} أعلى من {price_limit}، مش هيتبعت تاني: {name}")
                         continue
+
+                    # استثناء «ابعت كل جولة» (بطلب المستخدم، 15 ديسمبر 2026): المنتجات اللي
+                    # في jumia_always_send.json بتتشال من ذاكرة الـ24 ساعة قبل فحص التكرار
+                    # عشان تتبعت في كل جولة. اللي اتبعت خلاص في الجولة دي نفسها بيفضل محجوز،
+                    # يعني مرة واحدة في الجولة كحد أقصى مش مرة واحدة في العمر.
+                    if pid in ALWAYS_SEND_PRODUCT_IDS:
+                        with lock:
+                            if sent.get(link, 0.0) < ROUND_STARTED_AT:
+                                sent.pop(link, None)
 
                     if link in sent:
                         continue
