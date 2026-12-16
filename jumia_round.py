@@ -39,7 +39,7 @@ except Exception:
 
 AFFILIATE_PARAMS = "utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
 
-EXCLUDED_WORDS = ["biker", "leggings", "bottom", "belt", "carpi", "collection", "shorts", "مجموعة", "شورت", "حزام"]
+EXCLUDED_WORDS = ["biker", "leggings", "bottom", "belt", "carpi", "collection", "shorts", "مجموعة", "شورت", "حزام", "تي شيرت", "تنورة", "جيبة", "جيبه", "skirt", "bermuda", "برمودا"]
 
 # كلمات مستبعدة زيادة على أقسام البحث الجديدة بس (بوت / سنيكرز): عايزين أحذية بس،
 # مفيش شرابات ولا شباشب ولا صنادل ولا سلايدات - عربي وإنجليزي.
