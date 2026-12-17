@@ -211,6 +211,46 @@ def load_always_send(path=ALWAYS_SEND_CONFIG_PATH):
 
 
 ALWAYS_SEND_PRODUCT_IDS = load_always_send()
+
+
+SIZE_GATE_CONFIG_PATH = "jumia_size_gate.json"
+
+
+def normalize_size_label(value):
+    """Normalize a Jumia variant label such as 'EU 40' to '40'."""
+    match = re.search(r"(\d+(?:\.\d+)?)", str(value or ""))
+    if not match:
+        return ""
+    size = match.group(1)
+    return size[:-2] if size.endswith(".0") else size
+
+
+def load_size_gates(path=SIZE_GATE_CONFIG_PATH):
+    """Load required in-stock sizes by product ID; fail closed if config is invalid."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        raise SystemExit(f"❌ ملف قواعد المقاسات غير موجود: {path}")
+    except Exception as e:
+        raise SystemExit(f"❌ مقدرتش أقرأ ملف قواعد المقاسات {path}: {e}")
+
+    if not isinstance(data, dict):
+        raise SystemExit(f"❌ ملف قواعد المقاسات {path} لازم يكون كائن JSON")
+
+    rules = {}
+    for product_id, raw_sizes in data.items():
+        if not isinstance(raw_sizes, list):
+            raise SystemExit(f"❌ قائمة المقاسات غير صالحة للمنتج {product_id}")
+        sizes = [normalize_size_label(size) for size in raw_sizes]
+        sizes = [size for size in sizes if size]
+        if not sizes:
+            raise SystemExit(f"❌ مفيش مقاسات صالحة للمنتج {product_id}")
+        rules[str(product_id).strip()] = sizes
+    return rules
+
+
+SIZE_GATE_RULES = load_size_gates()
 ROUND_STARTED_AT = time.time()
 
 # منتجات معيّنة بتفضل ممنوعة من التكرار، إلا لو السعر نزل لحد السعر ده أو أقل (بطلب المستخدم، 13 ديسمبر).
@@ -412,6 +452,44 @@ def product_in_stock(url):
     if "add" not in classes:
         return False, f"زرار الإضافة مش واضح (class: {' '.join(classes)})"
     return True, ""
+
+
+
+def product_sizes_in_stock(url):
+    """Return currently available simpleSku sizes from a Jumia product page."""
+    html, err = fetch(url)
+    if html is None:
+        return None, f"الصفحة مش راضية تفتح ({err})"
+
+    soup = BeautifulSoup(html, "html.parser")
+    options = soup.select('input[name="simpleSku"][type="radio"]')
+    if not options:
+        return None, "مفيش محدد مقاسات في الصفحة"
+
+    available = set()
+    labels_found = 0
+    for option in options:
+        option_id = option.get("id")
+        label = soup.find("label", attrs={"for": option_id}) if option_id else None
+        if label is None:
+            continue
+        size = normalize_size_label(label.get_text(" ", strip=True))
+        if not size:
+            continue
+        labels_found += 1
+
+        classes = set(str(c) for c in (option.get("class") or []))
+        unavailable = (
+            option.has_attr("disabled")
+            or "disabled" in classes
+            or "_dis" in classes
+        )
+        if not unavailable:
+            available.add(size)
+
+    if not labels_found:
+        return None, "مفيش أسماء مقاسات مقروءة في المحدد"
+    return available, ""
 
 
 def send_telegram(photo_url, caption):
@@ -628,6 +706,29 @@ def run_scraper(target):
                         continue
 
                     # المخزون: بنسأل صفحة المنتج بس للحاجات اللي وصلت لهنا وهتتبعت فعلاً
+                    if pid in SIZE_GATE_RULES:
+                        required_sizes = SIZE_GATE_RULES[pid]
+                        available_sizes, size_note = product_sizes_in_stock(link)
+                        if available_sizes is None:
+                            print(
+                                f"[{target_name}] ⛔ id {pid} مش هيتبعت - "
+                                f"فشل فحص المقاسات ({size_note}): {name}"
+                            )
+                            continue
+
+                        matching_sizes = [
+                            size for size in required_sizes if size in available_sizes
+                        ]
+                        if not matching_sizes:
+                            required_text = " أو ".join(required_sizes)
+                            available_text = ", ".join(sorted(available_sizes)) or "لا يوجد"
+                            print(
+                                f"[{target_name}] ⛔ id {pid} مش هيتبعت - "
+                                f"مفيش مقاس مطلوب متاح ({required_text})، "
+                                f"المتاح: {available_text}: {name}"
+                            )
+                            continue
+
                     in_stock, stock_note = product_in_stock(link)
                     if not in_stock:
                         print(f"[{target_name}] ⛔ مش هيتبعت - {stock_note}: {name}")
