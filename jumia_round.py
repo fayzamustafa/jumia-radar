@@ -26,6 +26,7 @@ import re
 import sys
 import threading
 import time
+from urllib.parse import urlsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -212,6 +213,55 @@ def load_always_send(path=ALWAYS_SEND_CONFIG_PATH):
 
 ALWAYS_SEND_PRODUCT_IDS = load_always_send()
 
+PRODUCT_RULES_CONFIG_PATH = "jumia_product_rules.json"
+
+
+def load_product_rules(path=PRODUCT_RULES_CONFIG_PATH):
+    """Load direct product-page rules; invalid entries are skipped without stopping a round."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+    except FileNotFoundError:
+        print(f"ℹ️ مفيش ملف {path}: مفيش فحوص مباشرة لمنتجات مخصوصة.")
+        return {}
+    except Exception as e:
+        print(f"⚠️ مقدرتش أقرأ {path}: {type(e).__name__}")
+        return {}
+
+    if not isinstance(data, dict):
+        print(f"⚠️ ملف {path} لازم يكون كائن JSON.")
+        return {}
+
+    rules = {}
+    for raw_product_id, raw_rule in data.items():
+        product_id = str(raw_product_id).strip()
+        if not product_id or not isinstance(raw_rule, dict):
+            print(f"⚠️ قاعدة منتج غير صالحة في {path}.")
+            continue
+
+        discount_over = raw_rule.get("discount_over")
+        if isinstance(discount_over, bool) or not isinstance(discount_over, int) or not 0 <= discount_over <= 100:
+            print(f"⚠️ حد الخصم غير صالح للمنتج {product_id}.")
+            continue
+
+        url = str(raw_rule.get("url", "")).strip()
+        parsed_url = urlsplit(url)
+        match = PRODUCT_ID_RE.search(parsed_url.path)
+        if (
+            parsed_url.scheme != "https"
+            or parsed_url.netloc.lower() != "www.jumia.com.eg"
+            or not match
+            or match.group(1) != product_id
+        ):
+            print(f"⚠️ رابط صفحة المنتج غير صالح للمنتج {product_id}.")
+            continue
+
+        rules[product_id] = {"discount_over": discount_over, "url": url}
+    return rules
+
+
+PRODUCT_RULES = load_product_rules()
+
 
 SIZE_GATE_CONFIG_PATH = "jumia_size_gate.json"
 
@@ -292,6 +342,21 @@ def product_id_from_link(link):
     """الـ id الرقمي اللي في آخر لينك المنتج، أو نص فاضي لو مش موجود."""
     match = PRODUCT_ID_RE.search(link or "")
     return match.group(1) if match else ""
+
+
+def product_link_from_card(p_elem):
+    """Normalized product link from a Jumia listing card."""
+    link_tag = p_elem.select_one("a.core")
+    if not link_tag:
+        return ""
+    link = link_tag.get("href", "")
+    if not link:
+        return ""
+    if link.startswith("//"):
+        return "https:" + link
+    if not link.startswith("http"):
+        return SITE_ROOT + link
+    return link
 
 
 BOT_TOKEN = ""
@@ -492,6 +557,140 @@ def product_sizes_in_stock(url):
     return available, ""
 
 
+def parse_product_page(html):
+    """Read the displayed product name, price, discount badge and image from a Jumia page."""
+    soup = BeautifulSoup(html, "html.parser")
+    name_tag = soup.select_one("main h1") or soup.find("h1")
+    price_tag = soup.find(class_="-prxs")
+    discount_tag = soup.find(class_="_dsct")
+    image_tag = soup.find("meta", property="og:image")
+    if not name_tag or not price_tag or not image_tag:
+        return None, "missing product name, price or image"
+
+    name = name_tag.get_text(" ", strip=True)
+    price = extract_price(price_tag.get_text(" ", strip=True))
+    if price is None:
+        return None, "unreadable product price"
+
+    discount_percent = 0
+    if discount_tag:
+        match = re.search(r"(\d+)", discount_tag.get_text(" ", strip=True))
+        if match:
+            discount_percent = int(match.group(1))
+
+    image = str(image_tag.get("content", "")).strip()
+    if not image or image.startswith("data:"):
+        return None, "unreadable product image"
+    return {
+        "name": name,
+        "price": price,
+        "discount_percent": discount_percent,
+        "image": image,
+    }, None
+
+
+def run_direct_product_checks():
+    """Check explicitly ruled products once per workflow dispatch, outside category targets."""
+    summary = {"sent": 0, "requests": 0, "errors": 0}
+    for pid, rule in sorted(PRODUCT_RULES.items()):
+        link = rule["url"]
+        reserved = False
+        try:
+            html, err = fetch(link)
+            summary["requests"] += 1
+            if html is None:
+                summary["errors"] += 1
+                print(f"[Direct product {pid}] Page fetch failed: {err}")
+                continue
+
+            details, parse_error = parse_product_page(html)
+            if details is None:
+                summary["errors"] += 1
+                print(f"[Direct product {pid}] Page parse failed: {parse_error}")
+                continue
+
+            discount_percent = details["discount_percent"]
+            price = details["price"]
+            name = details["name"]
+            print(
+                f"[Direct product {pid}] Parsed price {price} EGP, discount {discount_percent}%; "
+                f"required discount > {rule['discount_over']}%."
+            )
+
+            if any(word in name.lower() for word in EXCLUDED_WORDS):
+                print(f"[Direct product {pid}] Skipped by excluded words: {name}")
+                continue
+            if discount_percent <= rule["discount_over"]:
+                print(f"[Direct product {pid}] Not eligible at {discount_percent}%.")
+                continue
+
+            if pid in NEVER_REPEAT_PRODUCT_IDS:
+                print(f"[Direct product {pid}] Skipped by the never-repeat rule.")
+                continue
+
+            price_limit = PRICE_UNLOCK_PRODUCT_IDS.get(pid)
+            if price_limit is not None and link in carried and price > price_limit:
+                print(f"[Direct product {pid}] Skipped by the existing price-unlock rule.")
+                continue
+
+            if pid in ALWAYS_SEND_PRODUCT_IDS:
+                with lock:
+                    if sent.get(link, 0.0) < ROUND_STARTED_AT:
+                        sent.pop(link, None)
+
+            if link in sent:
+                print(f"[Direct product {pid}] Skipped as already sent this round or within the repeat window.")
+                continue
+
+            if pid in SIZE_GATE_RULES:
+                required_sizes = SIZE_GATE_RULES[pid]
+                summary["requests"] += 1
+                available_sizes, size_note = product_sizes_in_stock(link)
+                if available_sizes is None:
+                    print(f"[Direct product {pid}] Skipped because size check failed: {size_note}")
+                    continue
+                matching_sizes = [size for size in required_sizes if size in available_sizes]
+                if not matching_sizes:
+                    print(f"[Direct product {pid}] Skipped because no required size is in stock.")
+                    continue
+
+            summary["requests"] += 1
+            in_stock, stock_note = product_in_stock(link)
+            if not in_stock:
+                print(f"[Direct product {pid}] Skipped because stock check failed: {stock_note}")
+                continue
+
+            with lock:
+                if link in sent:
+                    continue
+                sent[link] = time.time()
+            reserved = True
+
+            separator = "&" if "?" in link else "?"
+            affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
+            caption = (
+                f"🔥 خصم جامد\n\n"
+                f"🛍 الاسم:\n{name}\n\n"
+                f"💰 السعر:\n{price} جنيه\n\n"
+                f"🏷 الخصم:\n{discount_percent}%\n\n"
+                f"🔗 الرابط:\n{affiliate_link}"
+            )
+            print(f"[Direct product {pid}] FOUND {discount_percent}% -> {name}")
+            if send_telegram(details["image"], caption):
+                summary["sent"] += 1
+            else:
+                with lock:
+                    sent.pop(link, None)
+                reserved = False
+        except Exception as e:
+            summary["errors"] += 1
+            if reserved:
+                with lock:
+                    sent.pop(link, None)
+            print(f"[Direct product {pid}] Check failed; continuing: {type(e).__name__}")
+    return summary
+
+
 def send_telegram(photo_url, caption):
     with telegram_lock:
         usable = [t for t in CHAT_TARGETS if t["ok"]]
@@ -628,8 +827,16 @@ def run_scraper(target):
                         if match:
                             discount_percent = int(match.group(1))
 
+                    link = product_link_from_card(p_elem)
+                    if not link:
+                        continue
+                    pid = product_id_from_link(link)
+                    product_rule = PRODUCT_RULES.get(pid)
                     brand = brand_from_card(p_elem)
-                    if is_trendyol_brand(brand):
+                    if product_rule is not None:
+                        if discount_percent <= product_rule["discount_over"]:
+                            continue
+                    elif is_trendyol_brand(brand):
                         # ترينديول: خصم فوق 80% أو سعر أقل من 300 جنيه
                         if not (
                             discount_percent > TRENDYOL_DISCOUNT_OVER
@@ -654,19 +861,6 @@ def run_scraper(target):
                         if discount_percent < MIN_DISCOUNT_PERCENT:
                             continue
 
-                    link_tag = p_elem.select_one("a.core")
-                    if not link_tag:
-                        continue
-
-                    link = link_tag.get("href", "")
-                    if not link:
-                        continue
-
-                    if link.startswith("//"):
-                        link = "https:" + link
-                    elif not link.startswith("http"):
-                        link = SITE_ROOT + link
-
                     img_tag = p_elem.select_one("img")
                     if not img_tag:
                         continue
@@ -678,7 +872,6 @@ def run_scraper(target):
                     # المنتجات اللي في NEVER_REPEAT_PRODUCT_IDS اتبعتت قبل كده والمستخدم
                     # مش عايزها تتكرر تاني نهائيًا: بتتخطى على طول، مفيش استثناء ومفيش
                     # صلاحية 24 ساعة زي باقي المنتجات.
-                    pid = product_id_from_link(link)
                     if pid in NEVER_REPEAT_PRODUCT_IDS:
                         print(f"[{target_name}] ⛔ id {pid} ممنوع من التكرار نهائيًا - مش هيتبعت: {name}")
                         continue
@@ -839,17 +1032,23 @@ def main():
     for t in threads:
         t.join()
 
+    direct_stats = {"sent": 0, "requests": 0, "errors": 0}
+    if args.group == "a":
+        direct_stats = run_direct_product_checks()
+
     if DRY_RUN:
         print("🧪 DRY RUN: مش هحفظ الذاكرة.")
     else:
         save_seen(seen_path)
 
-    total_sent = sum(s["sent"] for s in stats.values())
-    total_requests = sum(s["requests"] for s in stats.values())
-    total_errors = sum(s["page_errors"] for s in stats.values())
+    total_sent = sum(s["sent"] for s in stats.values()) + direct_stats["sent"]
+    total_requests = sum(s["requests"] for s in stats.values()) + direct_stats["requests"]
+    total_errors = sum(s["page_errors"] for s in stats.values()) + direct_stats["errors"]
     print("\n===== ملخص الجولة =====")
     for name, s in stats.items():
         print(f"  {name}: صفحات مقروءة {s['pages_read']} | مرسَل {s['sent']} | أخطاء {s['page_errors']} | فاضية {s['empty_pages']} | طلبات {s['requests']}")
+    if direct_stats["requests"] or PRODUCT_RULES:
+        print(f" المنتجات المباشرة: مرسَل {direct_stats['sent']} | أخطاء {direct_stats['errors']} | طلبات {direct_stats['requests']}")
     print(f"الإجمالي: {total_requests} طلب، {total_sent} رسالة، {total_errors} خطأ صفحة.")
     if chat_stats:
         print("حسب الشات:")
