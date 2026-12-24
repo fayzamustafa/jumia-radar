@@ -240,8 +240,19 @@ def load_product_rules(path=PRODUCT_RULES_CONFIG_PATH):
             continue
 
         discount_over = raw_rule.get("discount_over")
-        if isinstance(discount_over, bool) or not isinstance(discount_over, int) or not 0 <= discount_over <= 100:
+        max_price = raw_rule.get("max_price")
+        if (discount_over is None) == (max_price is None):
+            print(f"⚠️ لازم تحدد قاعدة واحدة فقط، خصم أو حد سعر، للمنتج {product_id}.")
+            continue
+        if discount_over is not None and (
+            isinstance(discount_over, bool) or not isinstance(discount_over, int) or not 0 <= discount_over <= 100
+        ):
             print(f"⚠️ حد الخصم غير صالح للمنتج {product_id}.")
+            continue
+        if max_price is not None and (
+            isinstance(max_price, bool) or not isinstance(max_price, int) or max_price <= 0
+        ):
+            print(f"⚠️ حد السعر غير صالح للمنتج {product_id}.")
             continue
 
         url = str(raw_rule.get("url", "")).strip()
@@ -256,7 +267,12 @@ def load_product_rules(path=PRODUCT_RULES_CONFIG_PATH):
             print(f"⚠️ رابط صفحة المنتج غير صالح للمنتج {product_id}.")
             continue
 
-        rules[product_id] = {"discount_over": discount_over, "url": url}
+        rule = {"url": url}
+        if discount_over is not None:
+            rule["discount_over"] = discount_over
+        if max_price is not None:
+            rule["max_price"] = max_price
+        rules[product_id] = rule
     return rules
 
 
@@ -612,15 +628,24 @@ def run_direct_product_checks():
             discount_percent = details["discount_percent"]
             price = details["price"]
             name = details["name"]
-            print(
-                f"[Direct product {pid}] Parsed price {price} EGP, discount {discount_percent}%; "
-                f"required discount > {rule['discount_over']}%."
-            )
+            if "max_price" in rule:
+                print(
+                    f"[Direct product {pid}] Parsed price {price} EGP, discount {discount_percent}%; "
+                    f"required price <= {rule['max_price']} EGP."
+                )
+            else:
+                print(
+                    f"[Direct product {pid}] Parsed price {price} EGP, discount {discount_percent}%; "
+                    f"required discount > {rule['discount_over']}%."
+                )
 
             if any(word in name.lower() for word in EXCLUDED_WORDS):
                 print(f"[Direct product {pid}] Skipped by excluded words: {name}")
                 continue
-            if discount_percent <= rule["discount_over"]:
+            if "max_price" in rule and price > rule["max_price"]:
+                print(f"[Direct product {pid}] Not eligible at {price} EGP.")
+                continue
+            if "discount_over" in rule and discount_percent <= rule["discount_over"]:
                 print(f"[Direct product {pid}] Not eligible at {discount_percent}%.")
                 continue
 
