@@ -757,7 +757,7 @@ def run_direct_product_checks():
                 print(f"[Direct product {pid}] Not eligible at {discount_percent}%.")
                 continue
 
-            if pid in NEVER_REPEAT_PRODUCT_IDS:
+            if pid in NEVER_REPEAT_PRODUCT_IDS and pid not in ALWAYS_SEND_PRODUCT_IDS:
                 print(f"[Direct product {pid}] Skipped by the never-repeat rule.")
                 continue
 
@@ -1009,7 +1009,7 @@ def run_scraper(target):
                     # المنتجات اللي في NEVER_REPEAT_PRODUCT_IDS اتبعتت قبل كده والمستخدم
                     # مش عايزها تتكرر تاني نهائيًا: بتتخطى على طول، مفيش استثناء ومفيش
                     # صلاحية 24 ساعة زي باقي المنتجات.
-                    if pid in NEVER_REPEAT_PRODUCT_IDS:
+                    if pid in NEVER_REPEAT_PRODUCT_IDS and pid not in ALWAYS_SEND_PRODUCT_IDS:
                         print(f"[{target_name}] ⛔ id {pid} ممنوع من التكرار نهائيًا - مش هيتبعت: {name}")
                         continue
 
