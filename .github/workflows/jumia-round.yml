@@ -49,6 +49,8 @@ jobs:
       CHAT_ID: ${{ secrets.JUMIA_CHAT_ID }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
