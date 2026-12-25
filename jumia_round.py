@@ -199,6 +199,66 @@ NEVER_REPEAT_PRODUCT_IDS = {
     "135357562", "135410606",
 }
 
+
+# ===== منع بالعنوان (25 ديسمبر 2026) =====
+# جوميا بتنزّل نفس المنتج بأكتر من id، فمنع الـ id لوحده بيسيب نسخة تانية من نفس
+# المنتج (نفس الاسم والسعر) تعدّي وتتبعت تاني. القايمة دي بتقفل النسخ دي بالعنوان.
+BLOCKED_TITLES = [
+    "Defacto فستان نسائي من دي فاكتو بقصة منتظمة بياقة قميص وأكمام قصيرة",
+    "Defacto فستان نسائي ضيق من ديفكتو بكتف واحد بدون أكمام",
+    "LC Waikiki سترة نسائية من إل سي وايكيكي بياقة على شكل حرف V",
+    "Defacto فستان قميص نسائي قصير الأكمام من ديفاكتو - مقاس عادي",
+    "Defacto فستان جسم ضيق للنساء من ديفكتو برقبة دائرية وأكمام قصيرة",
+    "Defacto فستان تريكو بولو عنق مزود بأكمام قصيرة من ديفاكتو للنساء",
+    "LC Waikiki صدرية بدون أكمام برقبة دائرية للأولاد",
+    "Defacto Bodycon Body Wrapping Polo Neck Striped Ribbed Short Sleeve Mini Dress",
+    "Defacto V-neck Gofre Textured Sleeveless Dress",
+    "Defacto Woman Square Neck Fit And Flare Short Sleeve Woven Dress - Brown",
+    "Defacto Woman Square Neck Fit And Flare Short Sleeve Woven Dress - Navy",
+    "Defacto فستان قصير للحوامل بنقشة مربعات وقصة عادية من ديفاكتو",
+    "Defacto Patterned Linen Blend Floral Strappy Midi Dress",
+    "Defacto بنطال جينز ناعم من ديفاكتو، مصنوع من القطن بنسبة 100%، بخصر عالٍ وطول يصل إلى الكاحل",
+    "Defacto Paperbag High Waist Solid Leg Jean Pants",
+    "Defacto Boys' Regular Fit Mid-Rise Standard Fit Straight Leg Jeans",
+    "LC Waikiki حذاء رياضي للأولاد من إل سي وايكيكي مطبوع",
+    "Trendyol تيشيرت ترينديول أسود واسع مخطط بأكمام قصيرة، مقاس XS",
+    "Trendyol بلوزة نسائية بتصميم بولو من ترينديول باللون الفوشيا",
+    "Colins جاكيت رجالي - رمادي فاتح",
+    "Defacto ديفاكتو جينز Lina مام فيت بتفاصيل ممزقة وخصر عالٍ بطول الكاحل",
+    "Colins جاكيت رجالي - أسود",
+    "Defacto فستان ديفكتو للنساء بتصميم ضيق مع حمالات ونسج",
+    "Defacto بنطلون جينز عالي الخصر بطول الكاحل من ديفاكتو",
+    "Defacto Girl Regular Fit Short Sleeve Knitted Pyjamas - Anthra",
+    "LC Waikiki U Neck Jersey Men's Vest 3-Pack",
+    "Defacto Woman Knitted Dress - Yellow",
+    "Defacto Straight Fit Solid Leg Basic Jean Pants Men Kids",
+    "Defacto Girl Kids Embroidered Jean Cap Hat",
+    "Defacto Square Neck Linen Blend Short Sleeve Midi Summer Dress",
+    "Defacto Fall In Love Regular Fit Crew Neck Short Sleeve Pajamas Top",
+    "Defacto 100% Cotton Cropped Fit Pocketed Jeans Shirt",
+    "Defacto V Neck Floral Short Sleeve Midi Dress",
+    "Defacto Wide Leg Comfortable and Relaxed Wide Leg Jeans - Girls",
+]
+
+def _title_tokens(value):
+    text = str(value or "").lower()
+    text = re.sub(r"[^0-9a-z\u0600-\u06FF]+", " ", text)
+    return {token for token in text.split() if token}
+
+BLOCKED_TITLE_TOKENS = [_title_tokens(title) for title in BLOCKED_TITLES]
+
+def is_blocked_title(name):
+    tokens = _title_tokens(name)
+    if not tokens:
+        return False
+    for blocked_tokens in BLOCKED_TITLE_TOKENS:
+        if not blocked_tokens:
+            continue
+        shared = len(tokens & blocked_tokens)
+        union = len(tokens | blocked_tokens)
+        if union and shared / union >= 0.8:
+            return True
+    return False
 PRODUCT_ID_RE = re.compile(r"-((?:mpg)?\d+)\.html(?:$|[?#])")
 
 # ===== قائمة «ابعت كل جولة» (بطلب المستخدم، 15 ديسمبر 2026) =====
@@ -667,6 +727,10 @@ def run_direct_product_checks():
                 print(f"[Direct product {pid}] Skipped by the never-repeat rule.")
                 continue
 
+            if is_blocked_title(name):
+                print(f"[Direct product {pid}] Skipped by the blocked-title rule: {name}")
+                continue
+
             price_limit = PRICE_UNLOCK_PRODUCT_IDS.get(pid)
             if price_limit is not None and link in carried and price > price_limit:
                 print(f"[Direct product {pid}] Skipped by the existing price-unlock rule.")
@@ -913,6 +977,10 @@ def run_scraper(target):
                     # صلاحية 24 ساعة زي باقي المنتجات.
                     if pid in NEVER_REPEAT_PRODUCT_IDS:
                         print(f"[{target_name}] ⛔ id {pid} ممنوع من التكرار نهائيًا - مش هيتبعت: {name}")
+                        continue
+
+                    if is_blocked_title(name):
+                        print(f"[{target_name}] ⛔ عنوان في قايمة المنع - مش هيتبعت: {name}")
                         continue
 
                     # منع التكرار بين الـ Threads: نحجز الرابط قبل الإرسال.
