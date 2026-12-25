@@ -204,40 +204,73 @@ NEVER_REPEAT_PRODUCT_IDS = {
 # جوميا بتنزّل نفس المنتج بأكتر من id، فمنع الـ id لوحده بيسيب نسخة تانية من نفس
 # المنتج (نفس الاسم والسعر) تعدّي وتتبعت تاني. القايمة دي بتقفل النسخ دي بالعنوان.
 BLOCKED_TITLES = [
-    "Defacto فستان نسائي من دي فاكتو بقصة منتظمة بياقة قميص وأكمام قصيرة",
-    "Defacto فستان نسائي ضيق من ديفكتو بكتف واحد بدون أكمام",
-    "LC Waikiki سترة نسائية من إل سي وايكيكي بياقة على شكل حرف V",
-    "Defacto فستان قميص نسائي قصير الأكمام من ديفاكتو - مقاس عادي",
-    "Defacto فستان جسم ضيق للنساء من ديفكتو برقبة دائرية وأكمام قصيرة",
-    "Defacto فستان تريكو بولو عنق مزود بأكمام قصيرة من ديفاكتو للنساء",
-    "LC Waikiki صدرية بدون أكمام برقبة دائرية للأولاد",
+    "Colins جاكيت حريمي - Isla Wash - أزرق غامق",
+    "Colins جاكيت رجالي - أسود",
+    "Colins جاكيت رجالي - رمادي فاتح",
+    "Culotte High Waist Crop Fit Crop Jean Snow Washed Pants",
+    "Defacto 100% Cotton Cropped Fit Pocketed Denim Shirt",
+    "Defacto 100% Cotton Cropped Fit Pocketed Jeans Shirt",
+    "Defacto Basic Mini Summer Dress",
     "Defacto Bodycon Body Wrapping Polo Neck Striped Ribbed Short Sleeve Mini Dress",
+    "Defacto Boys' Regular Fit Mid-Rise Standard Fit Straight Leg Jeans",
+    "Defacto Fall In Love Regular Fit Crew Neck Short Sleeve Pajamas Top",
+    "Defacto Girl Kids Embroidered Jean Cap Hat",
+    "Defacto Girl Regular Fit Short Sleeve Knitted Pyjamas - Anthra",
+    "Defacto Paperbag High Waist Solid Leg Jean Pants",
+    "Defacto Patterned Linen Blend Floral Strappy Midi Dress",
+    "Defacto Square Neck Linen Blend Short Sleeve Midi Summer Dress",
+    "Defacto Straight Fit Solid Leg Basic Jean Pants Men Kids",
+    "Defacto V Neck Floral Short Sleeve Midi Dress",
     "Defacto V-neck Gofre Textured Sleeveless Dress",
+    "Defacto Wide Leg Comfortable and Relaxed Wide Leg Jeans - Girls",
+    "Defacto Woman C Neck Regular Fit Long Sleeve Woven Dress - Beige",
+    "Defacto Woman Denim Short - Black",
+    "Defacto Woman Knitted Dress - Yellow",
+    "Defacto Woman Shirt Neck A Line Short Sleeve Woven Dress - Black",
     "Defacto Woman Square Neck Fit And Flare Short Sleeve Woven Dress - Brown",
     "Defacto Woman Square Neck Fit And Flare Short Sleeve Woven Dress - Navy",
-    "Defacto فستان قصير للحوامل بنقشة مربعات وقصة عادية من ديفاكتو",
-    "Defacto Patterned Linen Blend Floral Strappy Midi Dress",
+    "Defacto بنطال جينز مستقيم للنساء من ديفكتو",
     "Defacto بنطال جينز ناعم من ديفاكتو، مصنوع من القطن بنسبة 100%، بخصر عالٍ وطول يصل إلى الكاحل",
-    "Defacto Paperbag High Waist Solid Leg Jean Pants",
-    "Defacto Boys' Regular Fit Mid-Rise Standard Fit Straight Leg Jeans",
-    "LC Waikiki حذاء رياضي للأولاد من إل سي وايكيكي مطبوع",
-    "Trendyol تيشيرت ترينديول أسود واسع مخطط بأكمام قصيرة، مقاس XS",
-    "Trendyol بلوزة نسائية بتصميم بولو من ترينديول باللون الفوشيا",
-    "Colins جاكيت رجالي - رمادي فاتح",
-    "Defacto ديفاكتو جينز Lina مام فيت بتفاصيل ممزقة وخصر عالٍ بطول الكاحل",
-    "Colins جاكيت رجالي - أسود",
-    "Defacto فستان ديفكتو للنساء بتصميم ضيق مع حمالات ونسج",
     "Defacto بنطلون جينز عالي الخصر بطول الكاحل من ديفاكتو",
-    "Defacto Girl Regular Fit Short Sleeve Knitted Pyjamas - Anthra",
+    "Defacto بنطلون جينز مريح للنساء من ديفاكتو",
+    "Defacto بنطلون جينز واسع الساق للفتيات - ديفكتو",
+    "Defacto بيجامة بناتية ذات أكمام طويلة من ديفاكٹو بتصميم ضيق",
+    "Defacto بيجامة بناتية طويلة الأكمام بتصميم مريح من ديفكتو",
+    "Defacto بيجامة ديفكتو للفتيات بقصة عادية وأكمام طويلة",
+    "Defacto ديفاكتو جينز Lina مام فيت بتفاصيل ممزقة وخصر عالٍ بطول الكاحل",
+    "Defacto سروال جينز نسائي مريح مستقيم من ديفكتو",
+    "Defacto فستان تريكو بولو عنق مزود بأكمام قصيرة من ديفاكتو للنساء",
+    "Defacto فستان جسم ضيق للنساء من ديفكتو برقبة دائرية وأكمام قصيرة",
+    "Defacto فستان ديفكتو للنساء بتصميم ضيق مع حمالات ونسج",
+    "Defacto فستان قصير الأكمام بياقة على شكل حرف V وقصة عادية",
+    "Defacto فستان قصير للحوامل بنقشة مربعات وقصة عادية من ديفاكتو",
+    "Defacto فستان قميص نسائي قصير الأكمام من ديفاكتو - مقاس عادي",
+    "Defacto فستان نسائي ضيق من ديفكتو بكتف واحد بدون أكمام",
+    "Defacto فستان نسائي من دي فاكتو بقصة منتظمة بياقة قميص وأكمام قصيرة",
+    "Defacto قميص بيجاما واسع وذو تصميم مميز من ديفاكتو كول، بأكمام قصيرة وياقة بيجاما منقوشة.",
+    "Girl Regular Fit Short Sleeve Knitted Pyjamas - Anthra",
+    "High Waist Pocket Jean Pants - Defacto",
+    "LC Waikiki Hook and Loop Baby Boy's First Step Shoes",
+    "LC Waikiki Laced Boy's Soccer Shoes",
+    "LC Waikiki Suede Look Girls' Sneakers",
     "LC Waikiki U Neck Jersey Men's Vest 3-Pack",
-    "Defacto Woman Knitted Dress - Yellow",
-    "Defacto Straight Fit Solid Leg Basic Jean Pants Men Kids",
-    "Defacto Girl Kids Embroidered Jean Cap Hat",
-    "Defacto Square Neck Linen Blend Short Sleeve Midi Summer Dress",
-    "Defacto Fall In Love Regular Fit Crew Neck Short Sleeve Pajamas Top",
-    "Defacto 100% Cotton Cropped Fit Pocketed Jeans Shirt",
-    "Defacto V Neck Floral Short Sleeve Midi Dress",
-    "Defacto Wide Leg Comfortable and Relaxed Wide Leg Jeans - Girls",
+    "LC Waikiki جاكيت بناتي بغطاء رأس من إل سي وايكيكي",
+    "LC Waikiki حذاء رياضي للأطفال الرضع من إل سي وايكيكي مزود بشريط لاصق",
+    "LC Waikiki حذاء رياضي للأولاد من إل سي وايكيكي مطبوع",
+    "LC Waikiki حذاء رياضي مطبوع عليه صورة تويتي من إل سي وايكيكي للأطفال الرضع قبل المشي",
+    "LC Waikiki سترة نسائية من إل سي وايكيكي بياقة على شكل حرف V",
+    "LC Waikiki صدرية بدون أكمام برقبة دائرية للأولاد",
+    "Lace-Up Boy's Sneakers - LC Waikiki",
+    "Paperbag High Waist Solid Leg Jean Pants - Defacto",
+    "Trendyol بلوزة نسائية بتصميم بولو من ترينديول باللون الفوشيا",
+    "Trendyol تيشيرت ترينديول أسود واسع مخطط بأكمام قصيرة، مقاس XS",
+    "V-neck Gofre Textured Sleeveless Dress - Defacto",
+    "بنطلون جينز عالي الخصر بطول الكاحل من ديفاكتو - Defacto",
+    "جاكيت بناتي بغطاء رأس من إل سي وايكيكي - LC Waikiki",
+    "جاكيت حريمي - Joan Wash - أسود - Colins",
+    "جاكيت حريمي - أوف وايت - Colins",
+    "جاكيت رجالي - رمادي ميلانج - Colins",
+    "جاكيت قميص حمل من الفلانيل بأكمام طويلة ونقشة مربعات - LC",
 ]
 
 def _title_tokens(value):
@@ -246,6 +279,7 @@ def _title_tokens(value):
     return {token for token in text.split() if token}
 
 BLOCKED_TITLE_TOKENS = [_title_tokens(title) for title in BLOCKED_TITLES]
+print(f"🔒 عناوين ممنوعة: {len(BLOCKED_TITLES)}")
 
 def is_blocked_title(name):
     tokens = _title_tokens(name)
@@ -727,7 +761,7 @@ def run_direct_product_checks():
                 print(f"[Direct product {pid}] Skipped by the never-repeat rule.")
                 continue
 
-            if is_blocked_title(name):
+            if pid not in ALWAYS_SEND_PRODUCT_IDS and is_blocked_title(name):
                 print(f"[Direct product {pid}] Skipped by the blocked-title rule: {name}")
                 continue
 
@@ -979,7 +1013,7 @@ def run_scraper(target):
                         print(f"[{target_name}] ⛔ id {pid} ممنوع من التكرار نهائيًا - مش هيتبعت: {name}")
                         continue
 
-                    if is_blocked_title(name):
+                    if pid not in ALWAYS_SEND_PRODUCT_IDS and is_blocked_title(name):
                         print(f"[{target_name}] ⛔ عنوان في قايمة المنع - مش هيتبعت: {name}")
                         continue
 
