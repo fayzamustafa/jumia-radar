@@ -13,6 +13,9 @@
    عشان كده البوت بيعلن نفسه بـ BOT_UA بدل ما يتنكر كروم.
 7. قائمة «ابعت كل جولة» في ملف jumia_always_send.json: منتجات معيّنة بتتبعت في كل جولة
    بتظهر فيها من غير انتظار الـ24 ساعة (بطلب المستخدم، 15 ديسمبر 2026).
+8. منع التكرار بقى بيمسك نفس المنتج حتى لو جوميا نزّلته بـid تاني (28 ديسمبر 2026):
+   بصمة المنتج = الاسم بعد التطبيع + السعر. نفس الاسم ونفس السعر = نفس المنتج،
+   حتى لو اللينك ورقم المنتج مختلفين.
 
 التشغيل:
   python jumia_round.py --group a
@@ -293,6 +296,20 @@ def is_blocked_title(name):
         if union and shared / union >= 0.8:
             return True
     return False
+
+
+def product_signature(name, price):
+    """بصمة المنتج اللي بتتكسر لو الـid اتغير.
+
+    جوميا بتنزّل نفس المنتج بأكتر من id ولينك، فمفتاح الذاكرة باللينك لوحده بيسيب
+    النسخة التانية تعدّي وتتبعت تاني في نفس الـ24 ساعة. البصمة دي بتجمع الاسم بعد
+    التطبيع (نفس ترتيب الكلمات مش مهم) مع السعر، عشان الألوان والمقاسات اللي
+    بتفرق في الاسم أو السعر تفضل منتجات مختلفة زي ما هي.
+    """
+    tokens = sorted(_title_tokens(name))
+    if not tokens:
+        return None
+    return "sig:" + " ".join(tokens) + "|" + str(price)
 PRODUCT_ID_RE = re.compile(r"-((?:mpg)?\d+)\.html(?:$|[?#])")
 
 # ===== قائمة «ابعت كل جولة» (بطلب المستخدم، 15 ديسمبر 2026) =====
@@ -770,12 +787,16 @@ def run_direct_product_checks():
                 print(f"[Direct product {pid}] Skipped by the existing price-unlock rule.")
                 continue
 
+            signature = product_signature(name, price)
+
             if pid in ALWAYS_SEND_PRODUCT_IDS:
                 with lock:
                     if sent.get(link, 0.0) < ROUND_STARTED_AT:
                         sent.pop(link, None)
+                    if signature and sent.get(signature, 0.0) < ROUND_STARTED_AT:
+                        sent.pop(signature, None)
 
-            if link in sent:
+            if link in sent or (signature and signature in sent):
                 print(f"[Direct product {pid}] Skipped as already sent this round or within the repeat window.")
                 continue
 
@@ -798,9 +819,11 @@ def run_direct_product_checks():
                 continue
 
             with lock:
-                if link in sent:
+                if link in sent or (signature and signature in sent):
                     continue
                 sent[link] = time.time()
+                if signature:
+                    sent[signature] = sent[link]
             reserved = True
 
             separator = "&" if "?" in link else "?"
@@ -818,12 +841,16 @@ def run_direct_product_checks():
             else:
                 with lock:
                     sent.pop(link, None)
+                    if signature:
+                        sent.pop(signature, None)
                 reserved = False
         except Exception as e:
             summary["errors"] += 1
             if reserved:
                 with lock:
                     sent.pop(link, None)
+                    if signature:
+                        sent.pop(signature, None)
             print(f"[Direct product {pid}] Check failed; continuing: {type(e).__name__}")
     return summary
 
@@ -1031,12 +1058,16 @@ def run_scraper(target):
                     # في jumia_always_send.json بتتشال من ذاكرة الـ24 ساعة قبل فحص التكرار
                     # عشان تتبعت في كل جولة. اللي اتبعت خلاص في الجولة دي نفسها بيفضل محجوز،
                     # يعني مرة واحدة في الجولة كحد أقصى مش مرة واحدة في العمر.
+                    signature = product_signature(name, price)
+
                     if pid in ALWAYS_SEND_PRODUCT_IDS:
                         with lock:
                             if sent.get(link, 0.0) < ROUND_STARTED_AT:
                                 sent.pop(link, None)
+                            if signature and sent.get(signature, 0.0) < ROUND_STARTED_AT:
+                                sent.pop(signature, None)
 
-                    if link in sent:
+                    if link in sent or (signature and signature in sent):
                         continue
 
                     # المخزون: بنسأل صفحة المنتج بس للحاجات اللي وصلت لهنا وهتتبعت فعلاً
@@ -1069,9 +1100,11 @@ def run_scraper(target):
                         continue
 
                     with lock:
-                        if link in sent:
+                        if link in sent or (signature and signature in sent):
                             continue
                         sent[link] = time.time()
+                        if signature:
+                            sent[signature] = sent[link]
 
                     separator = "&" if "?" in link else "?"
                     affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
@@ -1092,6 +1125,8 @@ def run_scraper(target):
                         # الإرسال فشل: نرفع الحجز عشان نحاول تاني في الجولة الجاية
                         with lock:
                             sent.pop(link, None)
+                            if signature:
+                                sent.pop(signature, None)
 
                 except Exception as e:
                     print(f"[{target_name}] Product error:", e)
