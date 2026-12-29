@@ -23,6 +23,8 @@
 """
 
 import argparse
+import heapq
+import itertools
 import json
 import os
 import re
@@ -159,6 +161,7 @@ SEEN_TTL_SECONDS = 86400
 
 TELEGRAM_TIMEOUT_SECONDS = 20
 TELEGRAM_MAX_ATTEMPTS = 5
+CHANNEL_DELAY_SECONDS = 60
 
 # robots.txt بتسمح بـ 200 طلب في الدقيقة: بنحط فاصل آمن بين الطلبات
 MIN_REQUEST_INTERVAL_SECONDS = 0.5
@@ -502,8 +505,10 @@ def product_link_from_card(p_elem):
 
 BOT_TOKEN = ""
 CHAT_TARGETS = []
+CHANNEL_SENDER = None
 DRY_RUN = False
 chat_stats = {}
+chat_fail_stats = {}
 
 sent = {}
 # الروابط اللي كانت محفوظة من جولات سابقة (قبل ما الجولة دي تحجز أي حاجة)
@@ -526,25 +531,26 @@ def redact(text):
 
 
 def load_config():
-    """تقرأ التوكن وقائمة الشاتات من البيئة وتفشل برسالة واضحة لو ناقصين."""
+    """Read the bot token and the two ordered Telegram destinations."""
     token = os.getenv("BOT_TOKEN", "").strip()
-    raw_chats = os.getenv("CHAT_ID", "").strip()
+    group_chat_id = os.getenv("JUMIA_GROUP_CHAT_ID", "").strip()
+    channel_chat_id = os.getenv("JUMIA_CHAT_ID", "").strip()
 
     missing = []
     if not token:
         missing.append("BOT_TOKEN")
-    if not raw_chats:
-        missing.append("CHAT_ID")
+    if not group_chat_id:
+        missing.append("JUMIA_GROUP_CHAT_ID")
+    if not channel_chat_id:
+        missing.append("JUMIA_CHAT_ID")
     if missing:
         raise SystemExit(
             "❌ إعدادات ناقصة: " + " و ".join(missing) + "\n"
-            "على GitHub Actions لازم يكون فيه سيكرت JUMIA_TELEGRAM_TOKEN و JUMIA_CHAT_ID، "
-            "والووركفلو بيحطهم في BOT_TOKEN و CHAT_ID. محليًا حطهم في .env.\n"
-            "CHAT_ID ممكن يكون أكتر من شات مفصولين بفاصلة."
+            "على GitHub Actions لازم يكون فيه سيكرت JUMIA_TELEGRAM_TOKEN و "
+            "JUMIA_GROUP_CHAT_ID و JUMIA_CHAT_ID. محليًا حطهم في .env."
         )
 
-    chat_ids = [c for c in re.split(r"[,\s]+", raw_chats) if c]
-    return token, chat_ids
+    return token, [group_chat_id, channel_chat_id]
 
 
 def telegram_api(method, params=None):
@@ -855,67 +861,145 @@ def run_direct_product_checks():
     return summary
 
 
-def send_telegram(photo_url, caption):
-    with telegram_lock:
-        usable = [t for t in CHAT_TARGETS if t["ok"]]
-        if not usable:
-            print("⚠️ مفيش شات صالح للإرسال في الجولة دي.")
-            return False
+class DelayedChannelSender:
+    """Send channel copies after their due time without holding up product scans."""
 
-        if DRY_RUN:
-            for t in usable:
-                print(f"🧪 DRY RUN: كان هيتبعت لـ {t['id']} ({t['label']}) " + redact(photo_url))
-            print("🧪 DRY RUN caption:\n" + redact(caption))
-            return True
+    def __init__(self, target):
+        self.target = target
+        self.condition = threading.Condition()
+        self.pending = []
+        self.sequence = itertools.count()
+        self.closed = False
+        self.thread = threading.Thread(target=self._run, name="delayed-channel-sender")
+        self.thread.start()
 
-        delivered = 0
-        for t in usable:
-            ok = False
-            for attempt in range(1, TELEGRAM_MAX_ATTEMPTS + 1):
-                try:
-                    res = requests.post(
-                        f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto",
-                        data={
-                            "chat_id": t["id"],
-                            "photo": photo_url,
-                            "caption": caption,
-                        },
-                        timeout=TELEGRAM_TIMEOUT_SECONDS,
-                    )
-                except requests.RequestException as e:
-                    # ⚠️ نص الاستثناء فيه الرابط اللي جواه التوكن، فبيمر على redact قبل الطباعة
-                    print(f"❌ Telegram network error {t['id']} (attempt {attempt}/{TELEGRAM_MAX_ATTEMPTS}):", redact(e))
-                    time.sleep(5)
-                    continue
+    def enqueue(self, photo_url, caption, delay_seconds):
+        due_at = time.monotonic() + max(0, delay_seconds)
+        with self.condition:
+            heapq.heappush(
+                self.pending,
+                (due_at, next(self.sequence), photo_url, caption),
+            )
+            self.condition.notify()
 
-                if res.status_code == 200:
-                    ok = True
+    def close(self):
+        with self.condition:
+            self.closed = True
+            self.condition.notify_all()
+        self.thread.join()
+
+    def _run(self):
+        while True:
+            with self.condition:
+                while True:
+                    if not self.pending:
+                        if self.closed:
+                            return
+                        self.condition.wait()
+                        continue
+                    due_at, _, photo_url, caption = self.pending[0]
+                    remaining = due_at - time.monotonic()
+                    if remaining > 0:
+                        self.condition.wait(remaining)
+                        continue
+                    heapq.heappop(self.pending)
                     break
+            if not self.target["ok"]:
+                _record_chat_failure(self.target)
+                print(f"❌ قناة جوميا غير متاحة: {self.target['label']}")
+                continue
+            _send_photo_to_target(self.target, photo_url, caption)
 
-                if res.status_code == 429:
-                    retry_after = 5
-                    try:
-                        retry_after = int(res.json().get("parameters", {}).get("retry_after", 5))
-                    except Exception:
-                        pass
-                    print(f"⏳ تلجرام يطلب الانتظار ({t['id']}): {retry_after} ثانية...")
-                    time.sleep(retry_after + 1)
-                    continue
 
-                print(f"❌ Telegram Error {t['id']}: {redact(res.text)}")
-                break
+def _record_chat_success(target):
+    with stats_lock:
+        chat_stats[target["id"]] = chat_stats.get(target["id"], 0) + 1
 
-            if ok:
-                delivered += 1
-                chat_stats[t["id"]] = chat_stats.get(t["id"], 0) + 1
-            else:
-                print(f"❌ مقدرتش أبعت لـ {t['id']} ({t['label']})")
 
-            time.sleep(2)
+def _record_chat_failure(target):
+    with stats_lock:
+        label = target["label"]
+        chat_fail_stats[label] = chat_fail_stats.get(label, 0) + 1
 
-        if delivered:
-            print(f"✅ تم الإرسال إلى {delivered}/{len(usable)} شات")
-        return delivered > 0
+
+def _send_photo_to_target(target, photo_url, caption):
+    if not target["ok"]:
+        _record_chat_failure(target)
+        print(f"❌ الشات مش صالح للإرسال: {target['label']}")
+        return False
+
+    with telegram_lock:
+        for attempt in range(1, TELEGRAM_MAX_ATTEMPTS + 1):
+            try:
+                res = requests.post(
+                    f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto",
+                    data={
+                        "chat_id": target["id"],
+                        "photo": photo_url,
+                        "caption": caption,
+                    },
+                    timeout=TELEGRAM_TIMEOUT_SECONDS,
+                )
+            except requests.RequestException as e:
+                print(
+                    f"❌ Telegram network error {target['label']} "
+                    f"(attempt {attempt}/{TELEGRAM_MAX_ATTEMPTS}):",
+                    redact(e),
+                )
+                time.sleep(5)
+                continue
+
+            if res.status_code == 200:
+                _record_chat_success(target)
+                time.sleep(2)
+                return True
+
+            if res.status_code == 429:
+                retry_after = 5
+                try:
+                    retry_after = int(res.json().get("parameters", {}).get("retry_after", 5))
+                except Exception:
+                    pass
+                print(f"⏳ تلجرام يطلب الانتظار ({target['label']}): {retry_after} ثانية...")
+                time.sleep(retry_after + 1)
+                continue
+
+            print(f"❌ Telegram Error {target['label']}: {redact(res.text)}")
+            break
+
+        _record_chat_failure(target)
+        print(f"❌ مقدرتش أبعت لـ {target['label']}")
+        return False
+
+
+def send_telegram(photo_url, caption):
+    if len(CHAT_TARGETS) != 2:
+        print("⚠️ لازم يكون فيه وجهة للجروب ووجهة للقناة.")
+        return False
+
+    group_target, channel_target = CHAT_TARGETS
+    if DRY_RUN:
+        for target in CHAT_TARGETS:
+            if target["ok"]:
+                print(
+                    f"🧪 DRY RUN: كان هيتبعت لـ {target['label']} "
+                    f"({target['id']}) " + redact(photo_url)
+                )
+        print("🧪 DRY RUN caption:\n" + redact(caption))
+        return group_target["ok"] or channel_target["ok"]
+
+    # The group is immediate. If it fails, fall back to the channel immediately.
+    if not _send_photo_to_target(group_target, photo_url, caption):
+        print("⚠️ إرسال الجروب فشل، هبعت العرض للقناة فورًا بدل ما يسقط.")
+        return _send_photo_to_target(channel_target, photo_url, caption)
+
+    # Successful group copies get their channel copy 60 seconds later. The worker
+    # runs during scanning, and main drains it before this workflow run exits.
+    if CHANNEL_SENDER is None:
+        print("❌ طابور القناة مش شغال؛ الجروب استلم العرض لكن القناة لم تستلمه.")
+        return True
+    CHANNEL_SENDER.enqueue(photo_url, caption, CHANNEL_DELAY_SECONDS)
+    return True
 
 
 def run_scraper(target):
@@ -1172,7 +1256,7 @@ def save_seen(path):
 
 
 def main():
-    global BOT_TOKEN, DRY_RUN
+    global BOT_TOKEN, DRY_RUN, CHANNEL_SENDER
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="a", choices=sorted(GROUPS), help="مجموعة الأقسام المطلوبة")
@@ -1186,6 +1270,8 @@ def main():
     global CHAT_TARGETS
     BOT_TOKEN, chat_ids = load_config()
     CHAT_TARGETS = preflight_chats(chat_ids)
+    if not DRY_RUN:
+        CHANNEL_SENDER = DelayedChannelSender(CHAT_TARGETS[1])
 
     wanted = set(GROUPS[args.group])
     targets = [t for t in TARGETS if t["name"] in wanted]
@@ -1212,6 +1298,9 @@ def main():
     if args.group == "a":
         direct_stats = run_direct_product_checks()
 
+    if CHANNEL_SENDER is not None:
+        CHANNEL_SENDER.close()
+
     if DRY_RUN:
         print("🧪 DRY RUN: مش هحفظ الذاكرة.")
     else:
@@ -1226,11 +1315,13 @@ def main():
     if direct_stats["requests"] or PRODUCT_RULES:
         print(f" المنتجات المباشرة: مرسَل {direct_stats['sent']} | أخطاء {direct_stats['errors']} | طلبات {direct_stats['requests']}")
     print(f"الإجمالي: {total_requests} طلب، {total_sent} رسالة، {total_errors} خطأ صفحة.")
-    if chat_stats:
-        print("حسب الشات:")
-        for cid, cnt in chat_stats.items():
-            label = next((t["label"] for t in CHAT_TARGETS if t["id"] == cid), "")
-            print(f"  {cid} ({label}): {cnt} رسالة")
+    print("حسب الوجهة:")
+    for target in CHAT_TARGETS:
+        print(f"  {target['label']}: {chat_stats.get(target['id'], 0)} رسالة وصلت")
+    if chat_fail_stats:
+        print("إخفاقات الإرسال:")
+        for label, count in chat_fail_stats.items():
+            print(f"  {label}: {count}")
     return 0
 
 
