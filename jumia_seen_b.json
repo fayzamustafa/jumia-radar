@@ -1,5 +1,5 @@
 {
- "saved_at": 1798548330,
+ "saved_at": 1798548599,
  "ttl_seconds": 86400,
  "seen": {
   "https://www.jumia.com.eg/ar/defacto-woman-denim-trousers-black-134564016.html": 1798481039.90765,
@@ -41,6 +41,12 @@
   "https://www.jumia.com.eg/ar/defacto-relaxed-slouchy-fit-high-waist-tapered-leg-jeans-135357157.html": 1798548259.0963717,
   "sig:defacto fit high jeans leg relaxed slouchy tapered waist|339": 1798548259.0963717,
   "https://www.jumia.com.eg/ar/defacto-100-cotton-wide-leg-cargo-wide-leg-jeans-girls-135357265.html": 1798548263.6269484,
-  "sig:100 cargo cotton defacto girls jeans leg wide|339": 1798548263.6269484
+  "sig:100 cargo cotton defacto girls jeans leg wide|339": 1798548263.6269484,
+  "https://www.jumia.com.eg/ar/defacto-straight-wide-leg-high-waist-plain-wide-leg-jeans-135357683.html": 1798548525.4158573,
+  "sig:defacto high jeans leg plain straight waist wide|339": 1798548525.4158573,
+  "https://www.jumia.com.eg/ar/defacto-barrel-fit-high-waist-tapered-loose-leg-jeans-135357703.html": 1798548529.6605961,
+  "sig:barrel defacto fit high jeans leg loose tapered waist|339": 1798548529.6605961,
+  "https://www.jumia.com.eg/ar/defacto-carpenter-fit-high-waist-tapered-loose-leg-jeans-135357613.html": 1798548534.1089134,
+  "sig:carpenter defacto fit high jeans leg loose tapered waist|339": 1798548534.1089134
  }
 }
