@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "2b19ecf9ea45402bb237ab62bc68930c",
+   "group_sent_at": 1798553129.550187,
+   "due_at": 1798553309.550187,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/76/0451031/1.jpg?4115",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto بيجامات منزلية محبوكة بأكمام متوسطة الطول وقصة مربعة للبنات من ديفاكتو سي تي أو\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n81%",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-cto-girls-boxy-fit-mid-sleeve-homewear-knitted-pyjamas-130154067.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto بيجامات منزلية محبوكة بأكمام متوسطة الطول وقصة مربعة للبنات من ديفاكتو سي تي أو\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n81%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-cto-girls-boxy-fit-mid-sleeve-homewear-knitted-pyjamas-130154067.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
