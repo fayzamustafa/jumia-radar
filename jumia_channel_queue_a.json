@@ -2,24 +2,6 @@
  "version": 1,
  "items": [
   {
-   "id": "1a7bd5f956134c15b3a372afb9279d98",
-   "group_sent_at": 1798577960.3849213,
-   "due_at": 1798578140.3849213,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/46/6761531/1.jpg?3500",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Jacket Neck Lined Buttoned Blazer Jacket\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n90%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-jacket-neck-lined-buttoned-blazer-jacket-135167664.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-jacket-neck-lined-buttoned-blazer-jacket-135167664.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Jacket Neck Lined Buttoned Blazer Jacket\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n90%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-jacket-neck-lined-buttoned-blazer-jacket-135167664.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
    "id": "8b35c219d9994e7db3838e405a085539",
    "group_sent_at": 1798578109.7655017,
    "due_at": 1798578289.7655017,
