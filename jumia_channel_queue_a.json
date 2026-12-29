@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "39ad8b7fa1a94be6a5baa12dc8716a9e",
-   "group_sent_at": 1798579411.2629547,
-   "due_at": 1798579591.2629547,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/77/8071531/1.jpg?9159",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Repellent Seasonal Hooded Long Raincoat Oversize Wide Fit Stand Neck Zipper Snap Fastener Pocket\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n90%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-water-repellent-seasonal-hooded-long-raincoat-oversize-wide-fit-stand-neck-zipper-snap-fastener-pocket-135170877.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-water-repellent-seasonal-hooded-long-raincoat-oversize-wide-fit-stand-neck-zipper-snap-fastener-pocket-135170877.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Repellent Seasonal Hooded Long Raincoat Oversize Wide Fit Stand Neck Zipper Snap Fastener Pocket\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n90%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-water-repellent-seasonal-hooded-long-raincoat-oversize-wide-fit-stand-neck-zipper-snap-fastener-pocket-135170877.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
