@@ -855,15 +855,15 @@ def run_direct_product_checks():
 
             separator = "&" if "?" in link else "?"
             affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
-            caption = (
-                f"🔥 خصم جامد\n\n"
-                f"🛍 الاسم:\n{name}\n\n"
-                f"💰 السعر:\n{price} جنيه\n\n"
-                f"🏷 الخصم:\n{discount_percent}%\n\n"
-                f"🔗 الرابط:\n{affiliate_link}"
+            caption, fallback_caption, reply_markup = build_offer_message(
+                name, price, discount_percent, affiliate_link
             )
             print(f"[Direct product {pid}] FOUND {discount_percent}% -> {name}")
-            if send_telegram(details["image"], caption):
+            if send_telegram(
+                details["image"], caption,
+                fallback_caption=fallback_caption,
+                reply_markup=reply_markup,
+            ):
                 summary["sent"] += 1
             else:
                 with lock:
@@ -913,6 +913,10 @@ class PersistentChannelQueue:
             item["due_at"] = float(item["due_at"])
             item["photo_url"] = str(item["photo_url"])
             item["caption"] = str(item["caption"])
+            if "fallback_caption" in item:
+                item["fallback_caption"] = str(item["fallback_caption"])
+            if "reply_markup" in item and not isinstance(item["reply_markup"], dict):
+                raise ValueError(f"Invalid reply_markup in channel queue: {self.path}")
         return items
 
     def _save_locked(self):
@@ -926,7 +930,15 @@ class PersistentChannelQueue:
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
-    def enqueue(self, photo_url, caption, delay_seconds, group_sent_at=None):
+    def enqueue(
+        self,
+        photo_url,
+        caption,
+        delay_seconds,
+        group_sent_at=None,
+        reply_markup=None,
+        fallback_caption=None,
+    ):
         group_sent_at = time.time() if group_sent_at is None else float(group_sent_at)
         item = {
             "id": uuid.uuid4().hex,
@@ -935,6 +947,10 @@ class PersistentChannelQueue:
             "photo_url": photo_url,
             "caption": caption,
         }
+        if reply_markup is not None:
+            item["reply_markup"] = reply_markup
+        if fallback_caption is not None:
+            item["fallback_caption"] = str(fallback_caption)
         with self.lock:
             old_pending = self.pending
             self.pending = old_pending + [item]
@@ -966,7 +982,16 @@ class PersistentChannelQueue:
                 print(f"❌ قناة جوميا غير متاحة؛ الطابور محتفظ بـ id={item['id']}.")
                 continue
             try:
-                ok = _send_photo_to_target(self.target, item["photo_url"], item["caption"])
+                if item.get("reply_markup") is not None:
+                    ok, _used_button = _send_photo_with_button_fallback(
+                        self.target,
+                        item["photo_url"],
+                        item["caption"],
+                        item.get("fallback_caption", item["caption"]),
+                        item["reply_markup"],
+                    )
+                else:
+                    ok = _send_photo_to_target(self.target, item["photo_url"], item["caption"])
             except Exception as e:
                 print(f"❌ فشل تصريف id={item['id']}؛ هيفضل محفوظ: {type(e).__name__}: {redact(e)}")
                 ok = False
@@ -990,6 +1015,21 @@ class PersistentChannelQueue:
             delivered += 1
         return delivered
 
+def build_offer_message(name, price, discount_percent, affiliate_link):
+    """Build the button caption and the previous link-in-caption fallback."""
+    caption = (
+        f"🔥 خصم جامد\n\n"
+        f"🛍 الاسم:\n{name}\n\n"
+        f"💰 السعر:\n{price} جنيه\n\n"
+        f"🏷 الخصم:\n{discount_percent}%"
+    )
+    fallback_caption = caption + f"\n\n🔗 الرابط:\n{affiliate_link}"
+    reply_markup = {
+        "inline_keyboard": [[{"text": "شوف العرض على جوميا", "url": affiliate_link}]]
+    }
+    return caption, fallback_caption, reply_markup
+
+
 def _record_chat_success(target):
     with stats_lock:
         chat_stats[target["id"]] = chat_stats.get(target["id"], 0) + 1
@@ -1001,22 +1041,27 @@ def _record_chat_failure(target):
         chat_fail_stats[label] = chat_fail_stats.get(label, 0) + 1
 
 
-def _send_photo_to_target(target, photo_url, caption):
+def _send_photo_to_target(target, photo_url, caption, reply_markup=None, record_stats=True):
     if not target["ok"]:
-        _record_chat_failure(target)
+        if record_stats:
+            _record_chat_failure(target)
         print(f"❌ الشات مش صالح للإرسال: {target['label']}")
         return False
+
+    data = {
+        "chat_id": target["id"],
+        "photo": photo_url,
+        "caption": caption,
+    }
+    if reply_markup is not None:
+        data["reply_markup"] = json.dumps(reply_markup, ensure_ascii=False)
 
     with telegram_lock:
         for attempt in range(1, TELEGRAM_MAX_ATTEMPTS + 1):
             try:
                 res = requests.post(
                     f"https://api.telegram.org/bot{BOT_TOKEN}/sendPhoto",
-                    data={
-                        "chat_id": target["id"],
-                        "photo": photo_url,
-                        "caption": caption,
-                    },
+                    data=data,
                     timeout=TELEGRAM_TIMEOUT_SECONDS,
                 )
             except requests.RequestException as e:
@@ -1029,7 +1074,24 @@ def _send_photo_to_target(target, photo_url, caption):
                 continue
 
             if res.status_code == 200:
-                _record_chat_success(target)
+                if reply_markup is not None:
+                    try:
+                        message = res.json().get("result", {})
+                        rows = message.get("reply_markup", {}).get("inline_keyboard", [])
+                        expected = reply_markup.get("inline_keyboard", [])
+                        returned_button = rows[0][0] if rows and rows[0] else {}
+                        expected_button = expected[0][0] if expected and expected[0] else {}
+                        confirmed = (
+                            returned_button.get("text") == expected_button.get("text")
+                            and returned_button.get("url") == expected_button.get("url")
+                        )
+                    except Exception:
+                        confirmed = False
+                    if not confirmed:
+                        print(f"⚠️ Telegram ردّ بنجاح لكن لم يؤكد زرار الرابط لـ {target['label']}.")
+                        return False
+                if record_stats:
+                    _record_chat_success(target)
                 time.sleep(2)
                 return True
 
@@ -1046,17 +1108,39 @@ def _send_photo_to_target(target, photo_url, caption):
             print(f"❌ Telegram Error {target['label']}: {redact(res.text)}")
             break
 
-        _record_chat_failure(target)
+        if record_stats:
+            _record_chat_failure(target)
         print(f"❌ مقدرتش أبعت لـ {target['label']}")
         return False
 
 
-def send_telegram(photo_url, caption):
+def _send_photo_with_button_fallback(target, photo_url, caption, fallback_caption, reply_markup):
+    """Try the inline button first, then send the original caption if it fails."""
+    if _send_photo_to_target(
+        target,
+        photo_url,
+        caption,
+        reply_markup=reply_markup,
+        record_stats=False,
+    ):
+        _record_chat_success(target)
+        print(f"✅ Telegram أكد زرار الرابط في صورة العرض لـ {target['label']}.")
+        return True, True
+
+    print(f"⚠️ زرار الرابط ما اتأكدش لـ {target['label']}؛ هبعت الرسالة القديمة باللينك.")
+    fallback_sent = _send_photo_to_target(target, photo_url, fallback_caption)
+    if fallback_sent:
+        print(f"✅ الرسالة القديمة باللينك وصلت لـ {target['label']}.")
+    return fallback_sent, False
+
+
+def send_telegram(photo_url, caption, fallback_caption=None, reply_markup=None):
     if len(CHAT_TARGETS) != 2:
         print("⚠️ لازم يكون فيه وجهة للجروب ووجهة للقناة.")
         return False
 
     group_target, channel_target = CHAT_TARGETS
+    legacy_caption = fallback_caption or caption
     if DRY_RUN:
         if group_target["ok"]:
             print(f"🧪 DRY RUN: الجروب فوراً لـ {group_target['label']} ({group_target['id']}) " + redact(photo_url))
@@ -1066,24 +1150,57 @@ def send_telegram(photo_url, caption):
                 f"{CHANNEL_DELAY_SECONDS} ثانية " + redact(photo_url)
             )
         print("🧪 DRY RUN caption:\n" + redact(caption))
+        if reply_markup is not None:
+            button = reply_markup["inline_keyboard"][0][0]
+            print(f"🧪 DRY RUN button: {button['text']} -> {redact(button['url'])}")
+            print("🧪 DRY RUN fallback caption:\n" + redact(legacy_caption))
         return group_target["ok"] or channel_target["ok"]
 
-    # The group is immediate. If it fails, preserve the existing immediate channel fallback.
-    if not _send_photo_to_target(group_target, photo_url, caption):
+    if reply_markup is None:
+        group_sent = _send_photo_to_target(group_target, photo_url, caption)
+        group_used_button = False
+    else:
+        group_sent, group_used_button = _send_photo_with_button_fallback(
+            group_target, photo_url, caption, legacy_caption, reply_markup
+        )
+    if not group_sent:
         print("⚠️ إرسال الجروب فشل، هبعت العرض للقناة فورًا بدل ما يسقط.")
-        return _send_photo_to_target(channel_target, photo_url, caption)
+        if reply_markup is None:
+            return _send_photo_to_target(channel_target, photo_url, caption)
+        channel_sent, _channel_used_button = _send_photo_with_button_fallback(
+            channel_target, photo_url, caption, legacy_caption, reply_markup
+        )
+        return channel_sent
 
-    # Queue state is written before this round can exit. The workflow commits the
-    # per-group queue file, and the next round flushes entries once they are due.
+    queued_caption = caption if group_used_button else legacy_caption
+    queued_markup = reply_markup if group_used_button else None
+    queued_fallback = legacy_caption if group_used_button else None
     if CHANNEL_QUEUE is None:
         print("❌ طابور القناة مش متجهز؛ هبعت نسخة القناة فوراً عشان العرض ما يضيعش.")
-        return _send_photo_to_target(channel_target, photo_url, caption)
+        if queued_markup is None:
+            return _send_photo_to_target(channel_target, photo_url, queued_caption)
+        channel_sent, _channel_used_button = _send_photo_with_button_fallback(
+            channel_target, photo_url, queued_caption, queued_fallback, queued_markup
+        )
+        return channel_sent
     group_sent_at = time.time()
     try:
-        CHANNEL_QUEUE.enqueue(photo_url, caption, CHANNEL_DELAY_SECONDS, group_sent_at=group_sent_at)
+        CHANNEL_QUEUE.enqueue(
+            photo_url,
+            queued_caption,
+            CHANNEL_DELAY_SECONDS,
+            group_sent_at=group_sent_at,
+            reply_markup=queued_markup,
+            fallback_caption=queued_fallback,
+        )
     except Exception as e:
         print(f"❌ تعذر حفظ طابور القناة؛ هبعت النسخة فوراً عشان العرض ما يضيعش: {type(e).__name__}: {redact(e)}")
-        return _send_photo_to_target(channel_target, photo_url, caption)
+        if queued_markup is None:
+            return _send_photo_to_target(channel_target, photo_url, queued_caption)
+        channel_sent, _channel_used_button = _send_photo_with_button_fallback(
+            channel_target, photo_url, queued_caption, queued_fallback, queued_markup
+        )
+        return channel_sent
     return True
 
 
@@ -1278,17 +1395,17 @@ def run_scraper(target):
                     separator = "&" if "?" in link else "?"
                     affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
 
-                    caption = (
-                        f"🔥 خصم جامد\n\n"
-                        f"🛍 الاسم:\n{name}\n\n"
-                        f"💰 السعر:\n{price} جنيه\n\n"
-                        f"🏷 الخصم:\n{discount_percent}%\n\n"
-                        f"🔗 الرابط:\n{affiliate_link}"
+                    caption, fallback_caption, reply_markup = build_offer_message(
+                        name, price, discount_percent, affiliate_link
                     )
 
                     print(f"[{target_name}] FOUND {discount_percent}% -> {name}")
 
-                    if send_telegram(img, caption):
+                    if send_telegram(
+                        img, caption,
+                        fallback_caption=fallback_caption,
+                        reply_markup=reply_markup,
+                    ):
                         scan_sent += 1
                     else:
                         # الإرسال فشل: نرفع الحجز عشان نحاول تاني في الجولة الجاية
