@@ -2,11 +2,58 @@
  "version": 1,
  "items": [
   {
-   "id": "d877cd72368c48b2afc0c2f6a4effc98",
-   "group_sent_at": 1798550115.6369257,
-   "due_at": 1798550295.6369257,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/41/9961531/1.jpg?2747",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Crew Neck Maxi Sweat Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-crew-neck-maxi-sweat-dress-135169914.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+   "id": "6c39dc6c6ebe4364a8662eee7b605c76",
+   "group_sent_at": 1798550434.4538085,
+   "due_at": 1798550614.4538085,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/65/4071531/1.jpg?2664",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto A Cut Mandarin Neck Patterned Long Sleeve Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-a-cut-mandarin-neck-patterned-long-sleeve-dress-135170456.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto A Cut Mandarin Neck Patterned Long Sleeve Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-a-cut-mandarin-neck-patterned-long-sleeve-dress-135170456.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  },
+  {
+   "id": "41e3c0fd228046a4b40b28dc081626d2",
+   "group_sent_at": 1798550438.8409812,
+   "due_at": 1798550618.8409812,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/23/4071531/1.jpg?9613",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Shirt Neck Patterned Buttoned Long Sleeve Maxi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n87%",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-shirt-neck-patterned-buttoned-long-sleeve-maxi-dress-135170432.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Shirt Neck Patterned Buttoned Long Sleeve Maxi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n87%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-shirt-neck-patterned-buttoned-long-sleeve-maxi-dress-135170432.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  },
+  {
+   "id": "21584eba81d24237b23a9e8c5979b51e",
+   "group_sent_at": 1798550447.010453,
+   "due_at": 1798550627.010453,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/53/4071531/1.jpg?4582",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto V Neck Slub Cotton Long Sleeve Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-v-neck-slub-cotton-long-sleeve-dress-135170435.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto V Neck Slub Cotton Long Sleeve Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-v-neck-slub-cotton-long-sleeve-dress-135170435.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
   }
  ]
 }
