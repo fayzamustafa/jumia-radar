@@ -1,5 +1,5 @@
 {
- "saved_at": 1798548065,
+ "saved_at": 1798548333,
  "ttl_seconds": 86400,
  "seen": {
   "https://www.jumia.com.eg/ar/colins-mens-jacket-mokita-wash-blue-134692545.html": 1798480529.5156922,
@@ -51,6 +51,14 @@
   "https://www.jumia.com.eg/ar/defacto-su-itici-slim-fit-kolej-collar-zippered-bomber-coat-135335957.html": 1798547997.2665555,
   "sig:bomber coat collar defacto fit i kolej slim su tici zippered|339": 1798547997.2665555,
   "https://www.jumia.com.eg/ar/defacto-ruzgar-gecirmez-su-itici-regular-fit-hooded-zippered-pocketed-stretch-textured-mevsimlik-baharlik-coat-135335978.html": 1798548000.5216668,
-  "sig:baharlik coat defacto fit gecirmez hooded i mevsimlik pocketed regular ruzgar stretch su textured tici zippered|339": 1798548000.5216668
+  "sig:baharlik coat defacto fit gecirmez hooded i mevsimlik pocketed regular ruzgar stretch su textured tici zippered|339": 1798548000.5216668,
+  "https://www.jumia.com.eg/ar/defacto-vest-135336736.html": 1798548246.252057,
+  "sig:defacto vest|339": 1798548246.252057,
+  "https://www.jumia.com.eg/ar/defacto-regular-fit-polo-collar-seersucker-textured-shirt-jacket-135357141.html": 1798548251.1428983,
+  "sig:collar defacto fit jacket polo regular seersucker shirt textured|339": 1798548251.1428983,
+  "https://www.jumia.com.eg/ar/defacto-regular-fit-v-neck-linen-blend-blazer-vest-135357235.html": 1798548260.976637,
+  "sig:blazer blend defacto fit linen neck regular v vest|339": 1798548260.976637,
+  "https://www.jumia.com.eg/ar/defacto-cooling-water-repellent-windproof-regular-fit-zipped-pocket-stretch-textured-transseasonal-spring-jacket-135357257.html": 1798548267.9134161,
+  "sig:cooling defacto fit jacket pocket regular repellent spring stretch textured transseasonal water windproof zipped|339": 1798548267.9134161
  }
 }
