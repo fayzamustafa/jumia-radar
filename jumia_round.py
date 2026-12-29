@@ -791,7 +791,7 @@ def run_direct_product_checks():
                     f"required discount > {rule['discount_over']}%."
                 )
 
-            if any(word in name.lower() for word in EXCLUDED_WORDS):
+                if any(word in name.lower() for word in EXCLUDED_WORDS if not (word == "belt" and pid in {"135173129", "135173130"})):
                 print(f"[Direct product {pid}] Skipped by excluded words: {name}")
                 continue
             if "max_price" in rule and price > rule["max_price"]:
