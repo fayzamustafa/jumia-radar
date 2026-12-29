@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "19e9f527dd164ee6b343454a10e0b7ef",
-   "group_sent_at": 1798560647.7632685,
-   "due_at": 1798560827.7632685,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/680x680/filters:fill(white)/product/03/1371531/1.jpg?7597",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Repellent Regular Fit Belted Pocket Trench Coat\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n87%",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/defacto-water-repellent-regular-fit-belted-pocket-trench-coat-135173130.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Repellent Regular Fit Belted Pocket Trench Coat\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n87%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/defacto-water-repellent-regular-fit-belted-pocket-trench-coat-135173130.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
