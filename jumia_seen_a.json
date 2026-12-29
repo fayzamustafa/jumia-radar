@@ -1,5 +1,5 @@
 {
- "saved_at": 1798551305,
+ "saved_at": 1798552017,
  "ttl_seconds": 86400,
  "seen": {
   "https://www.jumia.com.eg/ar/colins-mens-jacket-mokita-wash-blue-134692545.html": 1798480529.5156922,
@@ -137,6 +137,16 @@
   "https://www.jumia.com.eg/ar/colins-womens-jacket-black-134689106.html": 1798551098.1429064,
   "sig:colins أسود جاكيت حريمي|409": 1798551098.1429064,
   "https://www.jumia.com.eg/ar/colins-womens-jacket-powder-pink-134691424.html": 1798551290.5293593,
-  "sig:colins باودر جاكيت حريمي وردي|359": 1798551290.5293593
+  "sig:colins باودر جاكيت حريمي وردي|359": 1798551290.5293593,
+  "https://www.jumia.com.eg/ar/defacto-slim-fit-linen-blended-crew-neck-vest-135174068.html": 1798551926.259031,
+  "sig:blended crew defacto fit linen neck slim vest|259": 1798551926.259031,
+  "https://www.jumia.com.eg/ar/defacto-regular-fit-v-neck-linen-blended-blazer-vest-135174073.html": 1798551954.7615192,
+  "sig:blazer blended defacto fit linen neck regular v vest|259": 1798551954.7615192,
+  "https://www.jumia.com.eg/ar/defacto-regular-fit-ethnic-patterned-v-neck-vest-135174052.html": 1798551970.0421574,
+  "sig:defacto ethnic fit neck patterned regular v vest|259": 1798551970.0421574,
+  "https://www.jumia.com.eg/ar/defacto-striped-buttoned-blazer-vest-135174056.html": 1798551991.3566618,
+  "sig:blazer buttoned defacto striped vest|259": 1798551991.3566618,
+  "https://www.jumia.com.eg/ar/defacto-asymmetric-v-neck-vest-135174069.html": 1798552002.146769,
+  "sig:asymmetric defacto neck v vest|259": 1798552002.146769
  }
 }
