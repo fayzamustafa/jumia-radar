@@ -2,24 +2,6 @@
  "version": 1,
  "items": [
   {
-   "id": "4cd2cf43c62a40e7bb284a175a6bd550",
-   "group_sent_at": 1798551979.646637,
-   "due_at": 1798552159.646637,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/97/9371531/1.jpg?3922",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton 90's Wide Leg High Waist Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-100-cotton-90s-wide-leg-high-waist-jean-pants-135173979.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton 90's Wide Leg High Waist Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-100-cotton-90s-wide-leg-high-waist-jean-pants-135173979.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
    "id": "d6e8a28af6ca4e56bf9009646f9fbb22",
    "group_sent_at": 1798551996.6373298,
    "due_at": 1798552176.6373298,
