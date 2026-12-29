@@ -1045,14 +1045,15 @@ class PersistentChannelQueue:
         return delivered
 
 def build_offer_message(name, price, discount_percent, affiliate_link):
-    """Build the button caption and the previous link-in-caption fallback."""
+    """Build the link-in-caption message and matching inline button."""
     caption = (
         f"🔥 خصم جامد\n\n"
         f"🛍 الاسم:\n{name}\n\n"
         f"💰 السعر:\n{price} جنيه\n\n"
-        f"🏷 الخصم:\n{discount_percent}%"
+        f"🏷 الخصم:\n{discount_percent}%\n\n"
+        f"🔗 الرابط:\n{affiliate_link}"
     )
-    fallback_caption = caption + f"\n\n🔗 الرابط:\n{affiliate_link}"
+    fallback_caption = caption
     reply_markup = {
         "inline_keyboard": [[{"text": "شوف العرض على جوميا", "url": affiliate_link}]]
     }
@@ -1156,10 +1157,10 @@ def _send_photo_with_button_fallback(target, photo_url, caption, fallback_captio
         print(f"✅ Telegram أكد زرار الرابط في صورة العرض لـ {target['label']}.")
         return True, True
 
-    print(f"⚠️ زرار الرابط ما اتأكدش لـ {target['label']}؛ هبعت الرسالة القديمة باللينك.")
+    print(f"⚠️ زرار الرابط ما اتأكدش لـ {target['label']}؛ هبعت نص الرسالة باللينك من غير زرار.")
     fallback_sent = _send_photo_to_target(target, photo_url, fallback_caption)
     if fallback_sent:
-        print(f"✅ الرسالة القديمة باللينك وصلت لـ {target['label']}.")
+        print(f"✅ رسالة اللينك وصلت لـ {target['label']} من غير زرار.")
     return fallback_sent, False
 
 
