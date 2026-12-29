@@ -49,6 +49,20 @@ class StockCheckTests(unittest.TestCase):
         self.assertEqual(self.check_html(html), (True, ''))
 
 
+class OfferMessageTests(unittest.TestCase):
+    def test_caption_and_button_both_include_same_affiliate_link(self):
+        link = "https://example.invalid/item?affiliate=1"
+        caption, fallback_caption, reply_markup = app.build_offer_message(
+            "Shoe", "250", 40, link
+        )
+        self.assertIn(f"🔗 الرابط:\n{link}", caption)
+        self.assertEqual(fallback_caption, caption)
+        self.assertEqual(
+            reply_markup["inline_keyboard"][0][0],
+            {"text": "شوف العرض على جوميا", "url": link},
+        )
+
+
 class PersistentQueueTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
