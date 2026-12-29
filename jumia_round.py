@@ -16,6 +16,8 @@
 8. منع التكرار بقى بيمسك نفس المنتج حتى لو جوميا نزّلته بـid تاني (28 ديسمبر 2026):
    بصمة المنتج = الاسم بعد التطبيع + السعر. نفس الاسم ونفس السعر = نفس المنتج،
    حتى لو اللينك ورقم المنتج مختلفين.
+9. نسخة القناة بعد 180 ثانية، وطابورها محفوظ لكل مجموعة بين الجولات في jumia_channel_queue_<group>.json.
+
 
 التشغيل:
   python jumia_round.py --group a
@@ -23,8 +25,7 @@
 """
 
 import argparse
-import heapq
-import itertools
+import uuid
 import json
 import os
 import re
@@ -161,7 +162,7 @@ SEEN_TTL_SECONDS = 86400
 
 TELEGRAM_TIMEOUT_SECONDS = 20
 TELEGRAM_MAX_ATTEMPTS = 5
-CHANNEL_DELAY_SECONDS = 60
+CHANNEL_DELAY_SECONDS = 180
 
 # robots.txt بتسمح بـ 200 طلب في الدقيقة: بنحط فاصل آمن بين الطلبات
 MIN_REQUEST_INTERVAL_SECONDS = 0.5
@@ -505,7 +506,7 @@ def product_link_from_card(p_elem):
 
 BOT_TOKEN = ""
 CHAT_TARGETS = []
-CHANNEL_SENDER = None
+CHANNEL_QUEUE = None
 DRY_RUN = False
 chat_stats = {}
 chat_fail_stats = {}
@@ -639,11 +640,18 @@ def fetch(url):
     return html, err
 
 
-def product_in_stock(url):
-    """حالة المخزون من صفحة المنتج نفسها: (True/False, سبب).
+def normalize_stock_text(text):
+    """Normalize Arabic stock labels so spacing and diacritics don't hide them."""
+    text = str(text or "").translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي"}))
+    text = re.sub(r"[\u064b-\u065f\u0670\u0640]", "", text)
+    return re.sub(r"\s+", " ", text).strip()
 
-    القاعدة: زرار إضافة للسلة شغّال = متوفر، زرار معطّل = خلص.
-    ولو الصفحة مش راضية تفتح أو الحالة مش واضحة: False (مش بنبعت ومش بنخمّن).
+
+def product_in_stock(url):
+    """Return whether the product page clearly offers an enabled add-to-cart button.
+
+    Fail closed for a missing button, its disabled attribute, or Arabic sold-out
+    labels on the button/page. Unknown button markup also fails closed.
     """
     html, err = fetch(url)
     if html is None:
@@ -658,8 +666,21 @@ def product_in_stock(url):
     if button is None:
         return False, "مفيش زرار إضافة للسلة جوّه خانة الشراء"
 
+    if button.has_attr("disabled"):
+        return False, "خلص من المخزن (زرار الإضافة معطّل)"
+
+    button_text = normalize_stock_text(button.get_text(" ", strip=True))
+    button_unavailable = ("تم البيع بالكامل", "المنتج غير متوفر")
+    if any(label in button_text for label in button_unavailable):
+        return False, f"خلص من المخزن (نص الزرار: {button_text})"
+
+    page_text = normalize_stock_text(soup.get_text(" ", strip=True))
+    page_unavailable = ("لقد نفذ المخزون", "لا يتوفر المنتج حاليا")
+    if any(label in page_text for label in page_unavailable):
+        return False, "خلص من المخزن (نص الصفحة يعلن عدم التوفر)"
+
     classes = [str(c) for c in (button.get("class") or [])]
-    if button.has_attr("disabled") or "disabled" in classes:
+    if "disabled" in classes:
         return False, "خلص من المخزن (زرار الإضافة معطّل)"
     if "add" not in classes:
         return False, f"زرار الإضافة مش واضح (class: {' '.join(classes)})"
@@ -861,55 +882,113 @@ def run_direct_product_checks():
     return summary
 
 
-class DelayedChannelSender:
-    """Send channel copies after their due time without holding up product scans."""
+class PersistentChannelQueue:
+    """Persist delayed channel copies so short workflow runs cannot drop them."""
 
-    def __init__(self, target):
+    def __init__(self, target, path):
         self.target = target
-        self.condition = threading.Condition()
-        self.pending = []
-        self.sequence = itertools.count()
-        self.closed = False
-        self.thread = threading.Thread(target=self._run, name="delayed-channel-sender")
-        self.thread.start()
+        self.path = path
+        self.lock = threading.Lock()
+        self.pending = self._load()
+        if not os.path.exists(self.path):
+            self._save_locked()
 
-    def enqueue(self, photo_url, caption, delay_seconds):
-        due_at = time.monotonic() + max(0, delay_seconds)
-        with self.condition:
-            heapq.heappush(
-                self.pending,
-                (due_at, next(self.sequence), photo_url, caption),
-            )
-            self.condition.notify()
+    def _load(self):
+        try:
+            with open(self.path, encoding="utf-8") as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            return []
+        if not isinstance(data, dict) or data.get("version") != 1:
+            raise ValueError(f"Unsupported channel queue format: {self.path}")
+        items = data.get("items")
+        if not isinstance(items, list):
+            raise ValueError(f"Invalid channel queue items: {self.path}")
+        for item in items:
+            if not isinstance(item, dict) or not all(
+                key in item for key in ("id", "group_sent_at", "due_at", "photo_url", "caption")
+            ):
+                raise ValueError(f"Invalid item in channel queue: {self.path}")
+            item["group_sent_at"] = float(item["group_sent_at"])
+            item["due_at"] = float(item["due_at"])
+            item["photo_url"] = str(item["photo_url"])
+            item["caption"] = str(item["caption"])
+        return items
 
-    def close(self):
-        with self.condition:
-            self.closed = True
-            self.condition.notify_all()
-        self.thread.join()
+    def _save_locked(self):
+        temp_path = self.path + f".{os.getpid()}.tmp"
+        try:
+            with open(temp_path, "w", encoding="utf-8") as f:
+                json.dump({"version": 1, "items": self.pending}, f, ensure_ascii=False, indent=1)
+                f.write("\n")
+            os.replace(temp_path, self.path)
+        finally:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
 
-    def _run(self):
-        while True:
-            with self.condition:
-                while True:
-                    if not self.pending:
-                        if self.closed:
-                            return
-                        self.condition.wait()
-                        continue
-                    due_at, _, photo_url, caption = self.pending[0]
-                    remaining = due_at - time.monotonic()
-                    if remaining > 0:
-                        self.condition.wait(remaining)
-                        continue
-                    heapq.heappop(self.pending)
-                    break
+    def enqueue(self, photo_url, caption, delay_seconds, group_sent_at=None):
+        group_sent_at = time.time() if group_sent_at is None else float(group_sent_at)
+        item = {
+            "id": uuid.uuid4().hex,
+            "group_sent_at": group_sent_at,
+            "due_at": group_sent_at + max(0, float(delay_seconds)),
+            "photo_url": photo_url,
+            "caption": caption,
+        }
+        with self.lock:
+            old_pending = self.pending
+            self.pending = old_pending + [item]
+            try:
+                self._save_locked()
+            except Exception:
+                self.pending = old_pending
+                raise
+        print(
+            f"⏱️ قناة: اتجدول id={item['id']}؛ الجروب={item['group_sent_at']:.3f}، "
+            f"القناة بعد {max(0, int(delay_seconds))} ثانية عند {item['due_at']:.3f}."
+        )
+        return item["id"]
+
+    def flush_due(self, now=None):
+        now = time.time() if now is None else float(now)
+        with self.lock:
+            due_items = [item for item in self.pending if item["due_at"] <= now]
+            waiting = len(self.pending) - len(due_items)
+        if waiting:
+            print(f"📥 طابور القناة: {waiting} نسخة لسه ميعادها مجاش.")
+        if not due_items:
+            return 0
+
+        delivered = 0
+        for item in due_items:
             if not self.target["ok"]:
                 _record_chat_failure(self.target)
-                print(f"❌ قناة جوميا غير متاحة: {self.target['label']}")
+                print(f"❌ قناة جوميا غير متاحة؛ الطابور محتفظ بـ id={item['id']}.")
                 continue
-            _send_photo_to_target(self.target, photo_url, caption)
-
+            try:
+                ok = _send_photo_to_target(self.target, item["photo_url"], item["caption"])
+            except Exception as e:
+                print(f"❌ فشل تصريف id={item['id']}؛ هيفضل محفوظ: {type(e).__name__}: {redact(e)}")
+                ok = False
+            if not ok:
+                print(f"⚠️ القناة ما استلمتش id={item['id']}؛ هيتعاد في جولة لاحقة.")
+                continue
+            with self.lock:
+                old_pending = self.pending
+                self.pending = [queued for queued in old_pending if queued["id"] != item["id"]]
+                try:
+                    self._save_locked()
+                except Exception:
+                    self.pending = old_pending
+                    print(f"❌ الإرسال تم لكن تعذر حفظ حالة الطابور لـ id={item['id']}؛ قد يعاد الإرسال لاحقاً.")
+                    raise
+            sent_at = time.time()
+            print(
+                f"✅ القناة استلمت id={item['id']}؛ الاستحقاق={item['due_at']:.3f}، "
+                f"الإرسال={sent_at:.3f}، التأخير الفعلي={sent_at - item['group_sent_at']:.1f} ثانية."
+            )
+            delivered += 1
+        return delivered
 
 def _record_chat_success(target):
     with stats_lock:
@@ -979,26 +1058,32 @@ def send_telegram(photo_url, caption):
 
     group_target, channel_target = CHAT_TARGETS
     if DRY_RUN:
-        for target in CHAT_TARGETS:
-            if target["ok"]:
-                print(
-                    f"🧪 DRY RUN: كان هيتبعت لـ {target['label']} "
-                    f"({target['id']}) " + redact(photo_url)
-                )
+        if group_target["ok"]:
+            print(f"🧪 DRY RUN: الجروب فوراً لـ {group_target['label']} ({group_target['id']}) " + redact(photo_url))
+        if channel_target["ok"]:
+            print(
+                f"🧪 DRY RUN: نسخة القناة لـ {channel_target['label']} بعد "
+                f"{CHANNEL_DELAY_SECONDS} ثانية " + redact(photo_url)
+            )
         print("🧪 DRY RUN caption:\n" + redact(caption))
         return group_target["ok"] or channel_target["ok"]
 
-    # The group is immediate. If it fails, fall back to the channel immediately.
+    # The group is immediate. If it fails, preserve the existing immediate channel fallback.
     if not _send_photo_to_target(group_target, photo_url, caption):
         print("⚠️ إرسال الجروب فشل، هبعت العرض للقناة فورًا بدل ما يسقط.")
         return _send_photo_to_target(channel_target, photo_url, caption)
 
-    # Successful group copies get their channel copy 60 seconds later. The worker
-    # runs during scanning, and main drains it before this workflow run exits.
-    if CHANNEL_SENDER is None:
-        print("❌ طابور القناة مش شغال؛ الجروب استلم العرض لكن القناة لم تستلمه.")
-        return True
-    CHANNEL_SENDER.enqueue(photo_url, caption, CHANNEL_DELAY_SECONDS)
+    # Queue state is written before this round can exit. The workflow commits the
+    # per-group queue file, and the next round flushes entries once they are due.
+    if CHANNEL_QUEUE is None:
+        print("❌ طابور القناة مش متجهز؛ هبعت نسخة القناة فوراً عشان العرض ما يضيعش.")
+        return _send_photo_to_target(channel_target, photo_url, caption)
+    group_sent_at = time.time()
+    try:
+        CHANNEL_QUEUE.enqueue(photo_url, caption, CHANNEL_DELAY_SECONDS, group_sent_at=group_sent_at)
+    except Exception as e:
+        print(f"❌ تعذر حفظ طابور القناة؛ هبعت النسخة فوراً عشان العرض ما يضيعش: {type(e).__name__}: {redact(e)}")
+        return _send_photo_to_target(channel_target, photo_url, caption)
     return True
 
 
@@ -1256,22 +1341,25 @@ def save_seen(path):
 
 
 def main():
-    global BOT_TOKEN, DRY_RUN, CHANNEL_SENDER
+    global BOT_TOKEN, DRY_RUN, CHANNEL_QUEUE
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--group", default="a", choices=sorted(GROUPS), help="مجموعة الأقسام المطلوبة")
     ap.add_argument("--seen-file", default=None, help="ملف ذاكرة عدم التكرار (افتراضي jumia_seen_<group>.json)")
+    ap.add_argument("--queue-file", default=None, help="ملف طابور القناة (افتراضي jumia_channel_queue_<group>.json)")
     ap.add_argument("--dry-run", action="store_true", help="يعرض اللي هيتبعت من غير ما يبعت")
     args = ap.parse_args()
 
     DRY_RUN = args.dry_run
     seen_path = args.seen_file or f"jumia_seen_{args.group}.json"
+    queue_path = args.queue_file or f"jumia_channel_queue_{args.group}.json"
 
     global CHAT_TARGETS
     BOT_TOKEN, chat_ids = load_config()
     CHAT_TARGETS = preflight_chats(chat_ids)
     if not DRY_RUN:
-        CHANNEL_SENDER = DelayedChannelSender(CHAT_TARGETS[1])
+        CHANNEL_QUEUE = PersistentChannelQueue(CHAT_TARGETS[1], queue_path)
+        CHANNEL_QUEUE.flush_due()
 
     wanted = set(GROUPS[args.group])
     targets = [t for t in TARGETS if t["name"] in wanted]
@@ -1297,9 +1385,6 @@ def main():
     direct_stats = {"sent": 0, "requests": 0, "errors": 0}
     if args.group == "a":
         direct_stats = run_direct_product_checks()
-
-    if CHANNEL_SENDER is not None:
-        CHANNEL_SENDER.close()
 
     if DRY_RUN:
         print("🧪 DRY RUN: مش هحفظ الذاكرة.")
