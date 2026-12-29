@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "634c297d1add4bf4a179b93cda7ee4de",
-   "group_sent_at": 1798553931.5566227,
-   "due_at": 1798554111.5566227,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/23/5096431/1.jpg?3007",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nColins جاكيت رجالي - أسود\n\n💰 السعر:\n359 جنيه\n\n🏷 الخصم:\n90%",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/colins-mens-jacket-black-134690532.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nColins جاكيت رجالي - أسود\n\n💰 السعر:\n359 جنيه\n\n🏷 الخصم:\n90%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/colins-mens-jacket-black-134690532.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
