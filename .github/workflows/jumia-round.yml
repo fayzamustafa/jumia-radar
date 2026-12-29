@@ -40,47 +40,6 @@ jobs:
     needs: plan
     strategy:
       fail-fast: false
-
-# جولة واحدة من بوت عروض Jumia. مفيش schedule هنا بالطلب: التشغيل يدوي أو من
-# cron-job.org لما يتقال. كل تشغيل بياخد مجموعة أقسام واحدة بس عشان يقصر.
-
-on:
-  workflow_dispatch:
-    inputs:
-      groups:
-        description: "المجموعات المطلوبة مفصولة بفاصلة (a,b,c,d)"
-        default: "a,b,c,d"
-      dry_run:
-        description: "1 = يعرض اللي هيتبعت من غير ما يبعت"
-        default: "0"
-
-permissions:
-  contents: write
-
-concurrency:
-  group: jumia-round
-  cancel-in-progress: false
-
-jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      groups: ${{ steps.split.outputs.groups }}
-    steps:
-      - id: split
-        env:
-          WANTED: ${{ inputs.groups }}
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
-          wanted = [g.strip() for g in os.environ.get("WANTED", "a,b,c,d").split(",") if g.strip()]
-          print("groups=" + json.dumps(wanted))
-          PY
-
-  scan:
-    needs: plan
-    strategy:
-      fail-fast: false
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
     runs-on: ubuntu-latest
