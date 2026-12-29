@@ -2,34 +2,6 @@
  "version": 1,
  "items": [
   {
-   "id": "76bf529131844f6ba39812afb37edab6",
-   "group_sent_at": 1798550264.0083978,
-   "due_at": 1798550444.0083978,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/95/9961531/1.jpg?1583",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Ekoseli Crop Shirt 100% Cotton Jacket\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n71%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-ekoseli-crop-shirt-100-cotton-jacket-135169959.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
-   "id": "edf384ecb90d4fa6912716e0399d8c03",
-   "group_sent_at": 1798550363.3570466,
-   "due_at": 1798550543.3570466,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/98/5071531/1.jpg?4015",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Girl Kids Water Proof Faux Leather Coat\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-girl-kids-water-proof-faux-leather-coat-135170589.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
-   "id": "2da9973e5f084a5bba6d7d4f70a8bf87",
-   "group_sent_at": 1798550367.7554674,
-   "due_at": 1798550547.7554674,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/87/5071531/1.jpg?2069",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Ultra Soft Relax Fit Polo Neck Pocket Detailed Shirt Jacket\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-ultra-soft-relax-fit-polo-neck-pocket-detailed-shirt-jacket-135170578.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
-   "id": "9985617ae85d4a38bb713b0a2862e523",
-   "group_sent_at": 1798550371.834094,
-   "due_at": 1798550551.834094,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/60/6071531/1.jpg?6516",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Repellent Zipped Faux Leather Jacket Coat Girl Kids\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-water-repellent-zipped-faux-leather-jacket-coat-girl-kids-135170606.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
    "id": "bc9d30be09cd4aea94067699201cd46f",
    "group_sent_at": 1798550413.4804585,
    "due_at": 1798550593.4804585,
@@ -118,6 +90,24 @@
     ]
    },
    "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Proof Lightweight Puffer Coat Hooded Kapitoneli Zipped Pocket Basic Solid Seasonal\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-water-proof-lightweight-puffer-coat-hooded-kapitoneli-zipped-pocket-basic-solid-seasonal-135170494.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  },
+  {
+   "id": "cb86f001cbd94f62ab2dd398a30dc398",
+   "group_sent_at": 1798550574.9924366,
+   "due_at": 1798550754.9924366,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/00/6071531/1.jpg?7402",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Proof College Neck Zipped Double Pocket Seasonal Lightweight Faux Leather Bomber Coat Jacket Girl Kids\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-water-proof-college-neck-zipped-double-pocket-seasonal-lightweight-faux-leather-bomber-coat-jacket-girl-kids-135170600.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Proof College Neck Zipped Double Pocket Seasonal Lightweight Faux Leather Bomber Coat Jacket Girl Kids\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-water-proof-college-neck-zipped-double-pocket-seasonal-lightweight-faux-leather-bomber-coat-jacket-girl-kids-135170600.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
   }
  ]
 }
