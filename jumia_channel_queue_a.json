@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "634b8d1c3e3d439a971f4dbe9213defa",
-   "group_sent_at": 1798551100.7252872,
-   "due_at": 1798551280.7252872,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/60/1986431/1.jpg?1580",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nColins جاكيت حريمي - أسود\n\n💰 السعر:\n409 جنيه\n\n🏷 الخصم:\n81%",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/colins-womens-jacket-black-134689106.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nColins جاكيت حريمي - أسود\n\n💰 السعر:\n409 جنيه\n\n🏷 الخصم:\n81%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/colins-womens-jacket-black-134689106.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
