@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "1035446a6a634b7687b6ea8776688018",
+   "group_sent_at": 1798567521.9002726,
+   "due_at": 1798567701.9002726,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/61/0465431/1.jpg?8380",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto بنطلون جينز نسائي من ديفاكتو - أسود\n\n💰 السعر:\n200 جنيه\n\n🏷 الخصم:\n93%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-woman-denim-trousers-black-134564016.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-woman-denim-trousers-black-134564016.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto بنطلون جينز نسائي من ديفاكتو - أسود\n\n💰 السعر:\n200 جنيه\n\n🏷 الخصم:\n93%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-woman-denim-trousers-black-134564016.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
