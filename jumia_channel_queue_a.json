@@ -2,22 +2,22 @@
  "version": 1,
  "items": [
   {
-   "id": "046307c195524581bf26f6e59e120e91",
-   "group_sent_at": 1798550686.912447,
-   "due_at": 1798550866.912447,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/18/8071531/1.jpg?9066",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Proof Hooded Zipped Pocket Raincoat Girl Kids\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n87%",
+   "id": "8913f1802f914ad9bbce34fd7f611581",
+   "group_sent_at": 1798550900.3458717,
+   "due_at": 1798551080.3458717,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/55/4171531/1.jpg?6895",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Patterned Jacket Neck Relax Fit Viscose Shirt\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%",
    "reply_markup": {
     "inline_keyboard": [
      [
       {
        "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-water-proof-hooded-zipped-pocket-raincoat-girl-kids-135170881.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+       "url": "https://www.jumia.com.eg/ar/defacto-patterned-jacket-neck-relax-fit-viscose-shirt-135171455.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
       }
      ]
     ]
    },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Water Proof Hooded Zipped Pocket Raincoat Girl Kids\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n87%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-water-proof-hooded-zipped-pocket-raincoat-girl-kids-135170881.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Patterned Jacket Neck Relax Fit Viscose Shirt\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-patterned-jacket-neck-relax-fit-viscose-shirt-135171455.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
   }
  ]
 }
