@@ -647,15 +647,16 @@ def normalize_stock_text(text):
     return re.sub(r"\s+", " ", text).strip()
 
 
-def product_in_stock(url):
+def product_in_stock(url, html=None):
     """Return whether the product page clearly offers an enabled add-to-cart button.
 
     Fail closed for a missing button, its disabled attribute, or Arabic sold-out
     labels on the button/page. Unknown button markup also fails closed.
     """
-    html, err = fetch(url)
     if html is None:
-        return False, f"الصفحة مش راضية تفتح ({err})"
+        html, err = fetch(url)
+        if html is None:
+            return False, f"الصفحة مش راضية تفتح ({err})"
 
     soup = BeautifulSoup(html, "html.parser")
     box = soup.find(id="add-to-cart")
@@ -763,23 +764,34 @@ def run_direct_product_checks():
     for pid, rule in sorted(PRODUCT_RULES.items()):
         link = rule["url"]
         reserved = False
+        price = "n/a"
+        discount_percent = "n/a"
+        stock_status = "out"
+        excluded_word = None
+        decision = "skip:page-fetch"
         try:
             html, err = fetch(link)
             summary["requests"] += 1
             if html is None:
                 summary["errors"] += 1
                 print(f"[Direct product {pid}] Page fetch failed: {err}")
+                decision = "skip:page-fetch"
                 continue
 
             details, parse_error = parse_product_page(html)
             if details is None:
                 summary["errors"] += 1
                 print(f"[Direct product {pid}] Page parse failed: {parse_error}")
+                decision = "skip:page-parse"
                 continue
 
             discount_percent = details["discount_percent"]
             price = details["price"]
             name = details["name"]
+            in_stock, stock_note = product_in_stock(link, html=html)
+            stock_status = "in" if in_stock else "out"
+            excluded_word = next((word for word in EXCLUDED_WORDS if word in name.lower() and not (word == "belt" and pid in {"135173129", "135173130"})), None)
+            decision = "skip:criteria"
             if "max_price" in rule:
                 print(
                     f"[Direct product {pid}] Parsed price {price} EGP, discount {discount_percent}%; "
@@ -793,25 +805,31 @@ def run_direct_product_checks():
 
             if any(word in name.lower() for word in EXCLUDED_WORDS if not (word == "belt" and pid in {"135173129", "135173130"})):
                 print(f"[Direct product {pid}] Skipped by excluded words: {name}")
+                decision = "skip:excluded-word"
                 continue
             if "max_price" in rule and price > rule["max_price"]:
                 print(f"[Direct product {pid}] Not eligible at {price} EGP.")
+                decision = "skip:price"
                 continue
             if "discount_over" in rule and discount_percent <= rule["discount_over"]:
                 print(f"[Direct product {pid}] Not eligible at {discount_percent}%.")
+                decision = "skip:discount"
                 continue
 
             if pid in NEVER_REPEAT_PRODUCT_IDS and pid not in ALWAYS_SEND_PRODUCT_IDS:
                 print(f"[Direct product {pid}] Skipped by the never-repeat rule.")
+                decision = "skip:never-repeat"
                 continue
 
             if pid not in ALWAYS_SEND_PRODUCT_IDS and is_blocked_title(name):
                 print(f"[Direct product {pid}] Skipped by the blocked-title rule: {name}")
+                decision = "skip:blocked-title"
                 continue
 
             price_limit = PRICE_UNLOCK_PRODUCT_IDS.get(pid)
             if price_limit is not None and link in carried and price > price_limit:
                 print(f"[Direct product {pid}] Skipped by the existing price-unlock rule.")
+                decision = "skip:price-unlock"
                 continue
 
             signature = product_signature(name, price)
@@ -825,6 +843,7 @@ def run_direct_product_checks():
 
             if link in sent or (signature and signature in sent):
                 print(f"[Direct product {pid}] Skipped as already sent this round or within the repeat window.")
+                decision = "skip:repeat-window"
                 continue
 
             if pid in SIZE_GATE_RULES:
@@ -833,20 +852,25 @@ def run_direct_product_checks():
                 available_sizes, size_note = product_sizes_in_stock(link)
                 if available_sizes is None:
                     print(f"[Direct product {pid}] Skipped because size check failed: {size_note}")
+                    decision = "skip:size-check"
                     continue
                 matching_sizes = [size for size in required_sizes if size in available_sizes]
                 if not matching_sizes:
                     print(f"[Direct product {pid}] Skipped because no required size is in stock.")
+                    decision = "skip:size-unavailable"
                     continue
 
             summary["requests"] += 1
             in_stock, stock_note = product_in_stock(link)
+            stock_status = "in" if in_stock else "out"
             if not in_stock:
                 print(f"[Direct product {pid}] Skipped because stock check failed: {stock_note}")
+                decision = "skip:stock"
                 continue
 
             with lock:
                 if link in sent or (signature and signature in sent):
+                    decision = "skip:repeat-race"
                     continue
                 sent[link] = time.time()
                 if signature:
@@ -864,14 +888,17 @@ def run_direct_product_checks():
                 fallback_caption=fallback_caption,
                 reply_markup=reply_markup,
             ):
+                decision = "send"
                 summary["sent"] += 1
             else:
+                decision = "skip:send-failed"
                 with lock:
                     sent.pop(link, None)
                     if signature:
                         sent.pop(signature, None)
                 reserved = False
         except Exception as e:
+            decision = "skip:error"
             summary["errors"] += 1
             if reserved:
                 with lock:
@@ -879,6 +906,8 @@ def run_direct_product_checks():
                     if signature:
                         sent.pop(signature, None)
             print(f"[Direct product {pid}] Check failed; continuing: {type(e).__name__}")
+        finally:
+            print(f"DIRECT id={pid} price={price} discount={discount_percent}% stock={stock_status} excluded={excluded_word or 'none'} decision={decision}")
     return summary
 
 
