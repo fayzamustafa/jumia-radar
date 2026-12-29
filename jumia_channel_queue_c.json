@@ -1,4 +1,41 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "17c1e2b9da114a1e86a7369c92485fd7",
+   "group_sent_at": 1798550830.6031601,
+   "due_at": 1798551010.6031601,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/40/3171531/1.jpg?2497",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Bodycon Body Wrapping Round Neck Crepe Sleeveless Maxi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-bodycon-body-wrapping-round-neck-crepe-sleeveless-maxi-dress-135171304.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Bodycon Body Wrapping Round Neck Crepe Sleeveless Maxi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-bodycon-body-wrapping-round-neck-crepe-sleeveless-maxi-dress-135171304.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  },
+  {
+   "id": "da79f5489f334ec6ae72108e0798d9ae",
+   "group_sent_at": 1798550837.7769587,
+   "due_at": 1798551017.7769587,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/30/3171531/1.jpg?0484",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Crew Neck Long Sleeve Mini Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-crew-neck-long-sleeve-mini-dress-135171303.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Crew Neck Long Sleeve Mini Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-crew-neck-long-sleeve-mini-dress-135171303.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
