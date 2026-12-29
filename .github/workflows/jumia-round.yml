@@ -74,6 +74,21 @@ jobs:
           FILE="jumia_seen_${{ matrix.group }}.json"
           QUEUE_FILE="jumia_channel_queue_${{ matrix.group }}.json"
 
+          # Stash scanner output while syncing, so a rebase never fails on state files.
+          synced=0
+          for i in 1 2 3; do
+            if git pull -q --rebase --autostash origin main; then
+              synced=1
+              break
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            if [ "$i" -lt 3 ]; then sleep 5; fi
+          done
+          if [ "$synced" -ne 1 ]; then
+            echo "::warning::تعذر مزامنة الحالة قبل الحفظ بعد 3 محاولات؛ الجولة اكتملت لكن حالة التكرار والطابور لم تُحفظ."
+            exit 0
+          fi
+
           # The seen timestamp changes every run, so commit only a changed seen map.
           if [ -f "$FILE" ]; then
             if git cat-file -e "HEAD:$FILE" 2>/dev/null; then
@@ -104,18 +119,15 @@ jobs:
           git commit -qm "jumia state (group ${{ matrix.group }})"
 
           pushed=0
-          for i in 1 2 3 4 5; do
-            if git pull -q --rebase origin main; then
-              if git push -q origin HEAD:main; then
-                pushed=1
-                break
-              fi
-            else
-              git rebase --abort >/dev/null 2>&1 || true
+          for i in 1 2 3; do
+            if git pull -q --rebase --autostash origin main && git push -q origin HEAD:main; then
+              pushed=1
+              break
             fi
-            if [ "$i" -lt 5 ]; then sleep $((RANDOM % 6 + 2)); fi
+            git rebase --abort >/dev/null 2>&1 || true
+            if [ "$i" -lt 3 ]; then sleep 5; fi
           done
           if [ "$pushed" -ne 1 ]; then
-            echo "تعذر حفظ حالة المجموعة بعد 5 محاولات."
-            exit 1
+            echo "::warning::تعذر دفع حالة المجموعة بعد 3 محاولات؛ الجولة اكتملت لكن تحديث منع التكرار والطابور لم يُحفظ."
+            exit 0
           fi
