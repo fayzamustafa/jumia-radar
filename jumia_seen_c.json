@@ -1,9 +1,7 @@
 {
- "saved_at": 1798637303,
+ "saved_at": 1798637677,
  "ttl_seconds": 86400,
  "seen": {
-  "https://www.jumia.com.eg/ar/defacto-a-cut-linen-strappy-maxi-dress-135172577.html": 1798551210.6765778,
-  "sig:a cut defacto dress linen maxi strappy|259": 1798551210.6765778,
   "https://www.jumia.com.eg/ar/defacto-relax-fit-round-neck-scuba-scuba-fabric-sleeveless-black-midi-dress-135169923.html": 1798626052.0938451,
   "sig:black defacto dress fabric fit midi neck relax round scuba sleeveless|259": 1798626052.0938451,
   "https://www.jumia.com.eg/ar/defacto-woman-v-neck-fit-and-flare-short-sleeve-woven-dress-green-134085694.html": 1798631754.518808,
@@ -33,6 +31,8 @@
   "https://www.jumia.com.eg/ar/defacto-a-cut-mandarin-neck-patterned-long-sleeve-dress-135170427.html": 1798636871.9041812,
   "sig:a cut defacto dress long mandarin neck patterned sleeve|259": 1798636871.9041812,
   "https://www.jumia.com.eg/ar/defacto-crew-neck-long-sleeve-mini-dress-135171303.html": 1798637294.33017,
-  "sig:crew defacto dress long mini neck sleeve|259": 1798637294.33017
+  "sig:crew defacto dress long mini neck sleeve|259": 1798637294.33017,
+  "https://www.jumia.com.eg/ar/defacto-a-cut-linen-strappy-maxi-dress-135172577.html": 1798637651.753746,
+  "sig:a cut defacto dress linen maxi strappy|259": 1798637651.753746
  }
 }
