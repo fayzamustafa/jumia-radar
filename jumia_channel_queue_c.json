@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "1b603818b5d6414d9252e70e64ce0dbd",
-   "group_sent_at": 1798634004.0369928,
-   "due_at": 1798634184.0369928,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/53/2051531/1.jpg?1654",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Square Neck Floral Short Sleeve Mini Dress\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n70%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-square-neck-floral-short-sleeve-mini-dress-135150235.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-square-neck-floral-short-sleeve-mini-dress-135150235.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Square Neck Floral Short Sleeve Mini Dress\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n70%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-square-neck-floral-short-sleeve-mini-dress-135150235.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
