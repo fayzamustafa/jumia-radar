@@ -1,9 +1,7 @@
 {
- "saved_at": 1798637230,
+ "saved_at": 1798637303,
  "ttl_seconds": 86400,
  "seen": {
-  "https://www.jumia.com.eg/ar/defacto-crew-neck-long-sleeve-mini-dress-135171303.html": 1798550833.5551124,
-  "sig:crew defacto dress long mini neck sleeve|259": 1798550833.5551124,
   "https://www.jumia.com.eg/ar/defacto-a-cut-linen-strappy-maxi-dress-135172577.html": 1798551210.6765778,
   "sig:a cut defacto dress linen maxi strappy|259": 1798551210.6765778,
   "https://www.jumia.com.eg/ar/defacto-relax-fit-round-neck-scuba-scuba-fabric-sleeveless-black-midi-dress-135169923.html": 1798626052.0938451,
@@ -33,6 +31,8 @@
   "https://www.jumia.com.eg/ar/defacto-v-neck-checked-seersucker-textured-short-sleeve-midi-dress-135357581.html": 1798635592.5806744,
   "sig:checked defacto dress midi neck seersucker short sleeve textured v|339": 1798635592.5806744,
   "https://www.jumia.com.eg/ar/defacto-a-cut-mandarin-neck-patterned-long-sleeve-dress-135170427.html": 1798636871.9041812,
-  "sig:a cut defacto dress long mandarin neck patterned sleeve|259": 1798636871.9041812
+  "sig:a cut defacto dress long mandarin neck patterned sleeve|259": 1798636871.9041812,
+  "https://www.jumia.com.eg/ar/defacto-crew-neck-long-sleeve-mini-dress-135171303.html": 1798637294.33017,
+  "sig:crew defacto dress long mini neck sleeve|259": 1798637294.33017
  }
 }
