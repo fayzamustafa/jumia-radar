@@ -531,26 +531,23 @@ def redact(text):
 
 
 def load_config():
-    """Read the bot token and the two ordered Telegram destinations."""
+    """Read the bot token and the channel destination."""
     token = os.getenv("BOT_TOKEN", "").strip()
-    group_chat_id = os.getenv("JUMIA_GROUP_CHAT_ID", "").strip()
     channel_chat_id = os.getenv("JUMIA_CHAT_ID", "").strip()
 
     missing = []
     if not token:
         missing.append("BOT_TOKEN")
-    if not group_chat_id:
-        missing.append("JUMIA_GROUP_CHAT_ID")
     if not channel_chat_id:
         missing.append("JUMIA_CHAT_ID")
     if missing:
         raise SystemExit(
             "❌ إعدادات ناقصة: " + " و ".join(missing) + "\n"
             "على GitHub Actions لازم يكون فيه سيكرت JUMIA_TELEGRAM_TOKEN و "
-            "JUMIA_GROUP_CHAT_ID و JUMIA_CHAT_ID. محليًا حطهم في .env."
+            "JUMIA_CHAT_ID. محليًا حطهم في .env."
         )
 
-    return token, [group_chat_id, channel_chat_id]
+    return token, [channel_chat_id]
 
 
 def telegram_api(method, params=None):
@@ -1164,48 +1161,30 @@ def _send_photo_with_button_fallback(target, photo_url, caption, fallback_captio
 
 
 def send_telegram(photo_url, caption, fallback_caption=None, reply_markup=None):
-    if len(CHAT_TARGETS) != 2:
-        print("⚠️ لازم يكون فيه وجهة للجروب ووجهة للقناة.")
+    if len(CHAT_TARGETS) != 1:
+        print("⚠️ لازم يكون فيه وجهة واحدة للقناة.")
         return False
 
-    group_target, channel_target = CHAT_TARGETS
+    channel_target = CHAT_TARGETS[0]
     legacy_caption = fallback_caption or caption
     if DRY_RUN:
-        if group_target["ok"]:
-            print(f"🧪 DRY RUN: الجروب فوراً لـ {group_target['label']} ({group_target['id']}) " + redact(photo_url))
         if channel_target["ok"]:
             print(
-                f"🧪 DRY RUN: نسخة القناة فوراً لـ {channel_target['label']} " + redact(photo_url)
+                f"🧪 DRY RUN: القناة فوراً لـ {channel_target['label']} "
+                + redact(photo_url)
             )
         print("🧪 DRY RUN caption:\n" + redact(caption))
         if reply_markup is not None:
             button = reply_markup["inline_keyboard"][0][0]
             print(f"🧪 DRY RUN button: {button['text']} -> {redact(button['url'])}")
             print("🧪 DRY RUN fallback caption:\n" + redact(legacy_caption))
-        return group_target["ok"] or channel_target["ok"]
+        return channel_target["ok"]
 
     if reply_markup is None:
-        group_sent = _send_photo_to_target(group_target, photo_url, caption)
-        group_used_button = False
-    else:
-        group_sent, group_used_button = _send_photo_with_button_fallback(
-            group_target, photo_url, caption, legacy_caption, reply_markup
-        )
-    if not group_sent:
-        print("⚠️ إرسال الجروب فشل، هبعت العرض للقناة فورًا بدل ما يسقط.")
-        if reply_markup is None:
-            return _send_photo_to_target(channel_target, photo_url, caption)
-        channel_sent, _channel_used_button = _send_photo_with_button_fallback(
-            channel_target, photo_url, caption, legacy_caption, reply_markup
-        )
-        return channel_sent
+        return _send_photo_to_target(channel_target, photo_url, caption)
 
-    channel_caption = caption if group_used_button else legacy_caption
-    channel_markup = reply_markup if group_used_button else None
-    if channel_markup is None:
-        return _send_photo_to_target(channel_target, photo_url, channel_caption)
     channel_sent, _channel_used_button = _send_photo_with_button_fallback(
-        channel_target, photo_url, channel_caption, legacy_caption, channel_markup
+        channel_target, photo_url, caption, legacy_caption, reply_markup
     )
     return channel_sent
 
@@ -1481,7 +1460,7 @@ def main():
     BOT_TOKEN, chat_ids = load_config()
     CHAT_TARGETS = preflight_chats(chat_ids)
     if not DRY_RUN:
-        CHANNEL_QUEUE = PersistentChannelQueue(CHAT_TARGETS[1], queue_path)
+        CHANNEL_QUEUE = PersistentChannelQueue(CHAT_TARGETS[0], queue_path)
         CHANNEL_QUEUE.flush_due()
 
     wanted = set(GROUPS[args.group])
