@@ -1,5 +1,5 @@
 {
- "saved_at": 1798626005,
+ "saved_at": 1798626063,
  "ttl_seconds": 86400,
  "seen": {
   "https://www.jumia.com.eg/ar/lc-waikiki-crew-neck-womens-knitwear-waistcoat-135217999.html": 1798539860.857165,
@@ -71,6 +71,8 @@
   "https://www.jumia.com.eg/ar/defacto-crew-neck-long-sleeve-mini-dress-135171303.html": 1798550833.5551124,
   "sig:crew defacto dress long mini neck sleeve|259": 1798550833.5551124,
   "https://www.jumia.com.eg/ar/defacto-a-cut-linen-strappy-maxi-dress-135172577.html": 1798551210.6765778,
-  "sig:a cut defacto dress linen maxi strappy|259": 1798551210.6765778
+  "sig:a cut defacto dress linen maxi strappy|259": 1798551210.6765778,
+  "https://www.jumia.com.eg/ar/defacto-relax-fit-round-neck-scuba-scuba-fabric-sleeveless-black-midi-dress-135169923.html": 1798626052.0938451,
+  "sig:black defacto dress fabric fit midi neck relax round scuba sleeveless|259": 1798626052.0938451
  }
 }
