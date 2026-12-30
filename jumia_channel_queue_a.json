@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "3d9e948b4ee943ae92d2cd7c788234f6",
+   "group_sent_at": 1798634699.6706762,
+   "due_at": 1798634879.6706762,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/53/2753531/1.jpg?3061",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Regular Fit V-Neck Linen Blend Blazer Vest\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-regular-fit-v-neck-linen-blend-blazer-vest-135357235.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-regular-fit-v-neck-linen-blend-blazer-vest-135357235.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Regular Fit V-Neck Linen Blend Blazer Vest\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-regular-fit-v-neck-linen-blend-blazer-vest-135357235.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
