@@ -2,22 +2,22 @@
  "version": 1,
  "items": [
   {
-   "id": "b45c2e73668b4d9791cfcdccd10c6878",
-   "group_sent_at": 1798632025.7352676,
-   "due_at": 1798632205.7352676,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/56/9660531/1.jpg?3623",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto بنطلون جينز كابري بخصر عادي وجيوب\n\n💰 السعر:\n229 جنيه\n\n🏷 الخصم:\n71%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-regular-waist-pocketed-jeans-capri-135066965.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "id": "652048493da14553b3aac4bdee03b4dc",
+   "group_sent_at": 1798632280.4611506,
+   "due_at": 1798632460.4611506,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/11/7328331/1.jpg?4401",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Baby Girl Jean Regular Fit Jumpsuit\n\n💰 السعر:\n289 جنيه\n\n🏷 الخصم:\n78%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-baby-girl-jean-regular-fit-jumpsuit-133823711.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
    "reply_markup": {
     "inline_keyboard": [
      [
       {
        "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-regular-waist-pocketed-jeans-capri-135066965.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+       "url": "https://www.jumia.com.eg/ar/defacto-baby-girl-jean-regular-fit-jumpsuit-133823711.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
       }
      ]
     ]
    },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto بنطلون جينز كابري بخصر عادي وجيوب\n\n💰 السعر:\n229 جنيه\n\n🏷 الخصم:\n71%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-regular-waist-pocketed-jeans-capri-135066965.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Baby Girl Jean Regular Fit Jumpsuit\n\n💰 السعر:\n289 جنيه\n\n🏷 الخصم:\n78%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-baby-girl-jean-regular-fit-jumpsuit-133823711.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
   }
  ]
 }
