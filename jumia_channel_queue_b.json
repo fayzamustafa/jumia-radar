@@ -1,4 +1,41 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "3de321877e8449a59d342951bea10982",
+   "group_sent_at": 1798636815.1596568,
+   "due_at": 1798636995.1596568,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/27/0071531/1.jpg?0052",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Jean Long Sleeve Shirt Men Kids\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-jean-long-sleeve-shirt-men-kids-135170072.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-jean-long-sleeve-shirt-men-kids-135170072.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Jean Long Sleeve Shirt Men Kids\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-jean-long-sleeve-shirt-men-kids-135170072.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  },
+  {
+   "id": "aac0065507614497b94fe8dd6c02ee14",
+   "group_sent_at": 1798636824.2440162,
+   "due_at": 1798637004.2440162,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/03/0071531/1.jpg?7586",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton Men Kids Oversize Wide Fit Polo Neck Pocket Jean Long Sleeve Shirt\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-100-cotton-men-kids-oversize-wide-fit-polo-neck-pocket-jean-long-sleeve-shirt-135170030.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-100-cotton-men-kids-oversize-wide-fit-polo-neck-pocket-jean-long-sleeve-shirt-135170030.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton Men Kids Oversize Wide Fit Polo Neck Pocket Jean Long Sleeve Shirt\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-100-cotton-men-kids-oversize-wide-fit-polo-neck-pocket-jean-long-sleeve-shirt-135170030.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
