@@ -2,24 +2,6 @@
  "version": 1,
  "items": [
   {
-   "id": "652048493da14553b3aac4bdee03b4dc",
-   "group_sent_at": 1798632280.4611506,
-   "due_at": 1798632460.4611506,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/11/7328331/1.jpg?4401",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Baby Girl Jean Regular Fit Jumpsuit\n\n💰 السعر:\n289 جنيه\n\n🏷 الخصم:\n78%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-baby-girl-jean-regular-fit-jumpsuit-133823711.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-baby-girl-jean-regular-fit-jumpsuit-133823711.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Baby Girl Jean Regular Fit Jumpsuit\n\n💰 السعر:\n289 جنيه\n\n🏷 الخصم:\n78%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-baby-girl-jean-regular-fit-jumpsuit-133823711.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
    "id": "5837d35c45b14630b46238d4f7b669b1",
    "group_sent_at": 1798632409.3382518,
    "due_at": 1798632589.3382518,
