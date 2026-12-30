@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "51640b4f4f524e569c31f5279d6b3956",
+   "group_sent_at": 1798639073.0441742,
+   "due_at": 1798639253.0441742,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/96/5761531/1.jpg?3668",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Sergio Regular Fit Normal Waist Straight Leg Jean Pants\n\n💰 السعر:\n99 جنيه\n\n🏷 الخصم:\n92%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-sergio-regular-fit-normal-waist-straight-leg-jean-pants-135167569.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-sergio-regular-fit-normal-waist-straight-leg-jean-pants-135167569.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Sergio Regular Fit Normal Waist Straight Leg Jean Pants\n\n💰 السعر:\n99 جنيه\n\n🏷 الخصم:\n92%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-sergio-regular-fit-normal-waist-straight-leg-jean-pants-135167569.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
