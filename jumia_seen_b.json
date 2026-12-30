@@ -1,19 +1,7 @@
 {
- "saved_at": 1798638138,
+ "saved_at": 1798638216,
  "ttl_seconds": 86400,
  "seen": {
-  "https://www.jumia.com.eg/ar/defacto-carlo-skinny-fit-extra-narrow-fit-normal-waist-extra-narrow-leg-jean-pants-135173680.html": 1798551743.2823534,
-  "sig:carlo defacto extra fit jean leg narrow normal pants skinny waist|259": 1798551743.2823534,
-  "https://www.jumia.com.eg/ar/defacto-wiser-wash-pedro-slim-fit-narrow-fit-normal-waist-narrow-leg-jean-pants-135173440.html": 1798551749.4956844,
-  "sig:defacto fit jean leg narrow normal pants pedro slim waist wash wiser|259": 1798551749.4956844,
-  "https://www.jumia.com.eg/ar/defacto-barrel-fit-normal-waist-tapered-leg-jean-pants-135173886.html": 1798551756.6975734,
-  "sig:barrel defacto fit jean leg normal pants tapered waist|259": 1798551756.6975734,
-  "https://www.jumia.com.eg/ar/defacto-girl-kids-wide-leg-cargo-pocket-wide-loose-leg-jean-pants-135173829.html": 1798551771.2950258,
-  "sig:cargo defacto girl jean kids leg loose pants pocket wide|259": 1798551771.2950258,
-  "https://www.jumia.com.eg/ar/defacto-cargo-fit-jean-pants-men-kids-135173811.html": 1798551782.1196015,
-  "sig:cargo defacto fit jean kids men pants|259": 1798551782.1196015,
-  "https://www.jumia.com.eg/ar/defacto-slim-fit-normal-waist-narrow-leg-jean-pants-135173837.html": 1798551806.9792354,
-  "sig:defacto fit jean leg narrow normal pants slim waist|259": 1798551806.9792354,
   "https://www.jumia.com.eg/ar/defacto-slim-tapered-fit-normal-waist-tapered-leg-jean-pants-135173673.html": 1798551825.7128415,
   "sig:defacto fit jean leg normal pants slim tapered waist|259": 1798551825.7128415,
   "https://www.jumia.com.eg/ar/defacto-comfort-straight-high-waist-ankle-length-jean-washed-pants-135173874.html": 1798551846.2203903,
@@ -77,6 +65,12 @@
   "https://www.jumia.com.eg/ar/defacto-girl-kids-straight-fit-ripped-detailed-jean-pants-135173278.html": 1798638114.6721056,
   "sig:defacto detailed fit girl jean kids pants ripped straight|259": 1798638114.6721056,
   "https://www.jumia.com.eg/ar/defacto-paperbag-high-waist-cargo-pocket-ankle-length-white-jean-pants-135173664.html": 1798638118.0575557,
-  "sig:ankle cargo defacto high jean length pants paperbag pocket waist white|259": 1798638118.0575557
+  "sig:ankle cargo defacto high jean length pants paperbag pocket waist white|259": 1798638118.0575557,
+  "https://www.jumia.com.eg/ar/defacto-pedro-slim-fit-narrow-fit-normal-waist-narrow-leg-jean-pants-135173352.html": 1798638192.8250268,
+  "sig:defacto fit jean leg narrow normal pants pedro slim waist|259": 1798638192.8250268,
+  "https://www.jumia.com.eg/ar/defacto-super-skinny-extra-narrow-fit-normal-waist-extra-narrow-leg-jean-pants-135173382.html": 1798638200.5361884,
+  "sig:defacto extra fit jean leg narrow normal pants skinny super waist|259": 1798638200.5361884,
+  "https://www.jumia.com.eg/ar/defacto-girl-kids-skinny-fit-jean-pants-135173214.html": 1798638205.2344513,
+  "sig:defacto fit girl jean kids pants skinny|259": 1798638205.2344513
  }
 }
