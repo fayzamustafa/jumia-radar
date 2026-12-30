@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "6c067070044d4c04bd78ddd31ed2b935",
-   "group_sent_at": 1798626823.884925,
-   "due_at": 1798627003.884925,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/44/3389431/1.jpg?9041",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nLC Waikiki جاكيت طلابي مطرز من إل سي وايكيكي\n\n💰 السعر:\n629 جنيه\n\n🏷 الخصم:\n40%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/lc-waikiki-embroidered-boys-college-jacket-134983344.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/lc-waikiki-embroidered-boys-college-jacket-134983344.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nLC Waikiki جاكيت طلابي مطرز من إل سي وايكيكي\n\n💰 السعر:\n629 جنيه\n\n🏷 الخصم:\n40%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/lc-waikiki-embroidered-boys-college-jacket-134983344.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
