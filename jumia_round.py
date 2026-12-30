@@ -16,7 +16,7 @@
 8. منع التكرار بقى بيمسك نفس المنتج حتى لو جوميا نزّلته بـid تاني (28 ديسمبر 2026):
    بصمة المنتج = الاسم بعد التطبيع + السعر. نفس الاسم ونفس السعر = نفس المنتج،
    حتى لو اللينك ورقم المنتج مختلفين.
-9. نسخة القناة بعد 180 ثانية، وطابورها محفوظ لكل مجموعة بين الجولات في jumia_channel_queue_<group>.json.
+9. نسخة القناة بتتبعت فوراً بعد الجروب؛ أي نسخ قديمة لسه في الطابور بتتصرف في أول جولة جاية.
 
 
 التشغيل:
@@ -162,7 +162,6 @@ SEEN_TTL_SECONDS = 86400
 
 TELEGRAM_TIMEOUT_SECONDS = 20
 TELEGRAM_MAX_ATTEMPTS = 5
-CHANNEL_DELAY_SECONDS = 180
 
 # robots.txt بتسمح بـ 200 طلب في الدقيقة: بنحط فاصل آمن بين الطلبات
 MIN_REQUEST_INTERVAL_SECONDS = 0.5
@@ -1176,8 +1175,7 @@ def send_telegram(photo_url, caption, fallback_caption=None, reply_markup=None):
             print(f"🧪 DRY RUN: الجروب فوراً لـ {group_target['label']} ({group_target['id']}) " + redact(photo_url))
         if channel_target["ok"]:
             print(
-                f"🧪 DRY RUN: نسخة القناة لـ {channel_target['label']} بعد "
-                f"{CHANNEL_DELAY_SECONDS} ثانية " + redact(photo_url)
+                f"🧪 DRY RUN: نسخة القناة فوراً لـ {channel_target['label']} " + redact(photo_url)
             )
         print("🧪 DRY RUN caption:\n" + redact(caption))
         if reply_markup is not None:
@@ -1202,36 +1200,14 @@ def send_telegram(photo_url, caption, fallback_caption=None, reply_markup=None):
         )
         return channel_sent
 
-    queued_caption = caption if group_used_button else legacy_caption
-    queued_markup = reply_markup if group_used_button else None
-    queued_fallback = legacy_caption if group_used_button else None
-    if CHANNEL_QUEUE is None:
-        print("❌ طابور القناة مش متجهز؛ هبعت نسخة القناة فوراً عشان العرض ما يضيعش.")
-        if queued_markup is None:
-            return _send_photo_to_target(channel_target, photo_url, queued_caption)
-        channel_sent, _channel_used_button = _send_photo_with_button_fallback(
-            channel_target, photo_url, queued_caption, queued_fallback, queued_markup
-        )
-        return channel_sent
-    group_sent_at = time.time()
-    try:
-        CHANNEL_QUEUE.enqueue(
-            photo_url,
-            queued_caption,
-            CHANNEL_DELAY_SECONDS,
-            group_sent_at=group_sent_at,
-            reply_markup=queued_markup,
-            fallback_caption=queued_fallback,
-        )
-    except Exception as e:
-        print(f"❌ تعذر حفظ طابور القناة؛ هبعت النسخة فوراً عشان العرض ما يضيعش: {type(e).__name__}: {redact(e)}")
-        if queued_markup is None:
-            return _send_photo_to_target(channel_target, photo_url, queued_caption)
-        channel_sent, _channel_used_button = _send_photo_with_button_fallback(
-            channel_target, photo_url, queued_caption, queued_fallback, queued_markup
-        )
-        return channel_sent
-    return True
+    channel_caption = caption if group_used_button else legacy_caption
+    channel_markup = reply_markup if group_used_button else None
+    if channel_markup is None:
+        return _send_photo_to_target(channel_target, photo_url, channel_caption)
+    channel_sent, _channel_used_button = _send_photo_with_button_fallback(
+        channel_target, photo_url, channel_caption, legacy_caption, channel_markup
+    )
+    return channel_sent
 
 
 def run_scraper(target):
