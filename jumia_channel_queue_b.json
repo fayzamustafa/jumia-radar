@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "2b90956d66d64c26b16c583b4681f31d",
-   "group_sent_at": 1798638451.5122015,
-   "due_at": 1798638631.5122015,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/81/5371531/1.jpg?9777",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Paperbag High Waist Comfortable Leg Ankle Length Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n71%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-paperbag-high-waist-comfortable-leg-ankle-length-jean-pants-135173518.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-paperbag-high-waist-comfortable-leg-ankle-length-jean-pants-135173518.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Paperbag High Waist Comfortable Leg Ankle Length Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n71%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-paperbag-high-waist-comfortable-leg-ankle-length-jean-pants-135173518.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
