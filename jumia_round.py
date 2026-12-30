@@ -44,7 +44,7 @@ try:  # محليًا بس؛ على GitHub Actions القيم بتيجي من ا�
 except Exception:
     pass
 
-AFFILIATE_PARAMS = "utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+AFFILIATE_PARAMS = "utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*39d654ef-50fb-4271-90c2-0b5c903dc1c1%5Etype*jforce"
 
 EXCLUDED_WORDS = ["biker", "leggings", "bottom", "belt", "carpi", "collection", "shorts", "مجموعة", "شورت", "حزام", "تي شيرت", "تنورة", "جيبة", "جيبه", "skirt", "bermuda", "برمودا"]
 
