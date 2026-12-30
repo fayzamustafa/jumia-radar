@@ -2,24 +2,6 @@
  "version": 1,
  "items": [
   {
-   "id": "79193e7c962642d887acfecc442491ec",
-   "group_sent_at": 1798632671.2597508,
-   "due_at": 1798632851.2597508,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/80/3941531/1.jpg?7062",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Jean Bucket Hat Men Kids\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n70%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-jean-bucket-hat-men-kids-135149308.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-jean-bucket-hat-men-kids-135149308.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Jean Bucket Hat Men Kids\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n70%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-jean-bucket-hat-men-kids-135149308.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
    "id": "fd599ead0bc549759f30b0405740b562",
    "group_sent_at": 1798632740.1045492,
    "due_at": 1798632920.1045492,
