@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "b725169d53d7442e9c8d4d8d3d6e29ed",
+   "group_sent_at": 1798637360.654435,
+   "due_at": 1798637540.654435,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/55/4171531/1.jpg?6895",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Patterned Jacket Neck Relax Fit Viscose Shirt\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-patterned-jacket-neck-relax-fit-viscose-shirt-135171455.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-patterned-jacket-neck-relax-fit-viscose-shirt-135171455.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Patterned Jacket Neck Relax Fit Viscose Shirt\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-patterned-jacket-neck-relax-fit-viscose-shirt-135171455.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
