@@ -1,41 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "74fcc00ff4ee4de3a09d22b565a55e5c",
-   "group_sent_at": 1798632493.1875815,
-   "due_at": 1798632673.1875815,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/95/6941531/1.jpg?2124",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Regular Fit Crew Neck Short Sleeve Pajamas Top\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n70%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-regular-fit-crew-neck-short-sleeve-pajamas-top-135149659.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-regular-fit-crew-neck-short-sleeve-pajamas-top-135149659.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Regular Fit Crew Neck Short Sleeve Pajamas Top\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n70%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-regular-fit-crew-neck-short-sleeve-pajamas-top-135149659.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  },
-  {
-   "id": "96f5bb625e0c48388bc76c3e769ffba1",
-   "group_sent_at": 1798632496.1198263,
-   "due_at": 1798632676.1198263,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/98/5495431/1.jpg?0018",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto قميص قصير الأكمام بياقة بيجاما مزخرفة بنقوش زهور، مريح وقصة مريحة\n\n💰 السعر:\n229 جنيه\n\n🏷 الخصم:\n71%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-coool-relax-fit-floral-pyjama-collar-short-sleeve-shirt-134594589.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-coool-relax-fit-floral-pyjama-collar-short-sleeve-shirt-134594589.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto قميص قصير الأكمام بياقة بيجاما مزخرفة بنقوش زهور، مريح وقصة مريحة\n\n💰 السعر:\n229 جنيه\n\n🏷 الخصم:\n71%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-coool-relax-fit-floral-pyjama-collar-short-sleeve-shirt-134594589.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
