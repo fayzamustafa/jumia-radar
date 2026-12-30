@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "700638ee98a040b6a96e4c5becf4fa3a",
+   "group_sent_at": 1798634878.2353318,
+   "due_at": 1798635058.2353318,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/07/4753531/1.jpg?1502",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton A-Line Crew Neck Lace-Up Poplin Short Sleeve Midi Evening Dress\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-100-cotton-a-line-crew-neck-lace-up-poplin-short-sleeve-midi-evening-dress-135357470.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-100-cotton-a-line-crew-neck-lace-up-poplin-short-sleeve-midi-evening-dress-135357470.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton A-Line Crew Neck Lace-Up Poplin Short Sleeve Midi Evening Dress\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-100-cotton-a-line-crew-neck-lace-up-poplin-short-sleeve-midi-evening-dress-135357470.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
