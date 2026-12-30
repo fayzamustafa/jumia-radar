@@ -1,9 +1,7 @@
 {
- "saved_at": 1798632428,
+ "saved_at": 1798632677,
  "ttl_seconds": 86400,
  "seen": {
-  "https://www.jumia.com.eg/ar/defacto-jean-bucket-hat-men-kids-135149308.html": 1798546184.8250709,
-  "sig:bucket defacto hat jean kids men|239": 1798546184.8250709,
   "https://www.jumia.com.eg/ar/defacto-woman-denim-capri-lt.blue-134565979.html": 1798546284.3053503,
   "sig:blue capri defacto denim lt woman|229": 1798546284.3053503,
   "https://www.jumia.com.eg/ar/defacto-100-cotton-sleeveless-jeans-blouse-girls-135067199.html": 1798546287.5803256,
@@ -125,6 +123,8 @@
   "https://www.jumia.com.eg/ar/defacto-jegging-high-waist-ankle-length-narrow-leg-basic-jean-pants-135066325.html": 1798632414.8434203,
   "sig:defacto أساسي إلى الساق الكاحل بخصر بنطلون جينز ضيق عالٍ وطول يصل|239": 1798632414.8434203,
   "https://www.jumia.com.eg/ar/defacto-jeans-bucket-sapka-girls-kids-135202808.html": 1798632420.7342274,
-  "sig:apka bucket defacto girls jeans kids|239": 1798632420.7342274
+  "sig:apka bucket defacto girls jeans kids|239": 1798632420.7342274,
+  "https://www.jumia.com.eg/ar/defacto-jean-bucket-hat-men-kids-135149308.html": 1798632668.7691567,
+  "sig:bucket defacto hat jean kids men|239": 1798632668.7691567
  }
 }
