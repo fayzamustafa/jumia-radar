@@ -1,15 +1,7 @@
 {
- "saved_at": 1798632677,
+ "saved_at": 1798632763,
  "ttl_seconds": 86400,
  "seen": {
-  "https://www.jumia.com.eg/ar/defacto-woman-denim-capri-lt.blue-134565979.html": 1798546284.3053503,
-  "sig:blue capri defacto denim lt woman|229": 1798546284.3053503,
-  "https://www.jumia.com.eg/ar/defacto-100-cotton-sleeveless-jeans-blouse-girls-135067199.html": 1798546287.5803256,
-  "sig:100 blouse cotton defacto girls jeans sleeveless|229": 1798546287.5803256,
-  "https://www.jumia.com.eg/ar/defacto-regular-waist-pocketed-rolled-hem-jeans-capri-135065538.html": 1798546291.3155997,
-  "sig:capri defacto hem jeans pocketed regular rolled waist|229": 1798546291.3155997,
-  "https://www.jumia.com.eg/ar/defacto-denim-short-lt.blue-134256663.html": 1798546301.530221,
-  "sig:blue defacto denim lt short|189": 1798546301.530221,
   "https://www.jumia.com.eg/ar/defacto-pedro-slim-fit-narrow-leg-normal-waist-narrow-leg-jean-pants-135127309.html": 1798547753.6915774,
   "sig:defacto fit jean leg narrow normal pants pedro slim waist|309": 1798547753.6915774,
   "https://www.jumia.com.eg/ar/defacto-baggy-fit-regular-waist-wide-leg-jeans-trousers-135305364.html": 1798547994.0989778,
@@ -125,6 +117,14 @@
   "https://www.jumia.com.eg/ar/defacto-jeans-bucket-sapka-girls-kids-135202808.html": 1798632420.7342274,
   "sig:apka bucket defacto girls jeans kids|239": 1798632420.7342274,
   "https://www.jumia.com.eg/ar/defacto-jean-bucket-hat-men-kids-135149308.html": 1798632668.7691567,
-  "sig:bucket defacto hat jean kids men|239": 1798632668.7691567
+  "sig:bucket defacto hat jean kids men|239": 1798632668.7691567,
+  "https://www.jumia.com.eg/ar/defacto-woman-denim-capri-lt.blue-134565979.html": 1798632737.6293647,
+  "sig:blue capri defacto denim lt woman|229": 1798632737.6293647,
+  "https://www.jumia.com.eg/ar/defacto-100-cotton-sleeveless-jeans-blouse-girls-135067199.html": 1798632745.6814125,
+  "sig:100 blouse cotton defacto girls jeans sleeveless|229": 1798632745.6814125,
+  "https://www.jumia.com.eg/ar/defacto-regular-waist-pocketed-rolled-hem-jeans-capri-135065538.html": 1798632749.037628,
+  "sig:capri defacto hem jeans pocketed regular rolled waist|229": 1798632749.037628,
+  "https://www.jumia.com.eg/ar/defacto-denim-short-lt.blue-134256663.html": 1798632757.9937987,
+  "sig:blue defacto denim lt short|189": 1798632757.9937987
  }
 }
