@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "01b5d058aa4e4214b34ed116c8a9e485",
-   "group_sent_at": 1798626054.4851723,
-   "due_at": 1798626234.4851723,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/32/9961531/1.jpg?1473",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Relax Fit Round Neck Scuba Scuba Fabric Sleeveless Black Midi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-relax-fit-round-neck-scuba-scuba-fabric-sleeveless-black-midi-dress-135169923.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-relax-fit-round-neck-scuba-scuba-fabric-sleeveless-black-midi-dress-135169923.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Relax Fit Round Neck Scuba Scuba Fabric Sleeveless Black Midi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-relax-fit-round-neck-scuba-scuba-fabric-sleeveless-black-midi-dress-135169923.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
