@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "6fabbd1a9f8a4499a5a0e785138e1e8f",
+   "group_sent_at": 1798632264.3527048,
+   "due_at": 1798632444.3527048,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/19/1660531/1.jpg?1849",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto فستان صيفي متوسط ​​الطول بدون أكمام مزين بنقوش زهور وياقة هالتر وجيوب من ديفاكتو\n\n💰 السعر:\n229 جنيه\n\n🏷 الخصم:\n75%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-halter-neck-floral-pocketed-sleeveless-midi-summer-dress-135066191.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-halter-neck-floral-pocketed-sleeveless-midi-summer-dress-135066191.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto فستان صيفي متوسط ​​الطول بدون أكمام مزين بنقوش زهور وياقة هالتر وجيوب من ديفاكتو\n\n💰 السعر:\n229 جنيه\n\n🏷 الخصم:\n75%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-halter-neck-floral-pocketed-sleeveless-midi-summer-dress-135066191.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
