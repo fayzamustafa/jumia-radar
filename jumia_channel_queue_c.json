@@ -1,4 +1,23 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "0e704641c43c413f838851c55e41fb8e",
+   "group_sent_at": 1798641038.559,
+   "due_at": 1798641218.559,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/91/6735531/1.jpg?5909",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nLC Waikiki Plush Lined Hooded Girls' Coat\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n0%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/lc-waikiki-plush-lined-hooded-girls-coat-135537619.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/lc-waikiki-plush-lined-hooded-girls-coat-135537619.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nLC Waikiki Plush Lined Hooded Girls' Coat\n\n💰 السعر:\n239 جنيه\n\n🏷 الخصم:\n0%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/lc-waikiki-plush-lined-hooded-girls-coat-135537619.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
