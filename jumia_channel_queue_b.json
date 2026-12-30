@@ -1,4 +1,41 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "b7302daf931f4dab907bd5d340e8a16e",
+   "group_sent_at": 1798634700.1682315,
+   "due_at": 1798634880.1682315,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/56/2753531/1.jpg?8370",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton Wide Leg Cargo Wide Leg Jeans Girls'\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-100-cotton-wide-leg-cargo-wide-leg-jeans-girls-135357265.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-100-cotton-wide-leg-cargo-wide-leg-jeans-girls-135357265.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto 100% Cotton Wide Leg Cargo Wide Leg Jeans Girls'\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-100-cotton-wide-leg-cargo-wide-leg-jeans-girls-135357265.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  },
+  {
+   "id": "4a7733e512744dc1944cb41894b24808",
+   "group_sent_at": 1798634703.3594913,
+   "due_at": 1798634883.3594913,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/70/5633531/1.jpg?6576",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Bootcut Orta Bel Can Leg Jeans\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-bootcut-orta-bel-can-leg-jeans-135336507.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-bootcut-orta-bel-can-leg-jeans-135336507.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Bootcut Orta Bel Can Leg Jeans\n\n💰 السعر:\n339 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-bootcut-orta-bel-can-leg-jeans-135336507.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
