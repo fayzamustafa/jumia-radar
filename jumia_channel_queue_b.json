@@ -1,4 +1,41 @@
 {
  "version": 1,
- "items": []
+ "items": [
+  {
+   "id": "48145718fab74a8f8eb4b7e69a5ef0d2",
+   "group_sent_at": 1798638009.3883843,
+   "due_at": 1798638189.3883843,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/86/6371531/1.jpg?1918",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Mary Vintage Straight Fit High Waist Ankle Length White Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-mary-vintage-straight-fit-high-waist-ankle-length-white-jean-pants-135173668.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-mary-vintage-straight-fit-high-waist-ankle-length-white-jean-pants-135173668.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Mary Vintage Straight Fit High Waist Ankle Length White Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n85%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-mary-vintage-straight-fit-high-waist-ankle-length-white-jean-pants-135173668.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  },
+  {
+   "id": "9f387359222a40378c522f72478794a1",
+   "group_sent_at": 1798638013.174895,
+   "due_at": 1798638193.174895,
+   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/66/4371531/1.jpg?7404",
+   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Girl Kids Culotte Wide Leg Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-girl-kids-culotte-wide-leg-jean-pants-135173466.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
+   "reply_markup": {
+    "inline_keyboard": [
+     [
+      {
+       "text": "شوف العرض على جوميا",
+       "url": "https://www.jumia.com.eg/ar/defacto-girl-kids-culotte-wide-leg-jean-pants-135173466.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+      }
+     ]
+    ]
+   },
+   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto Girl Kids Culotte Wide Leg Jean Pants\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n74%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-girl-kids-culotte-wide-leg-jean-pants-135173466.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
+  }
+ ]
 }
