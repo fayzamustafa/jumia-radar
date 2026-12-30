@@ -100,36 +100,33 @@ class PersistentQueueTests(unittest.TestCase):
             later_run.flush_due(now=1181.0)
         self.assertEqual(json.loads(Path(self.path).read_text())['items'], [])
 
-    def test_button_copy_queues_same_caption_and_markup_for_channel(self):
-        queue = app.PersistentChannelQueue(self.channel, self.path)
+    def test_button_copy_sends_to_channel_immediately_after_group(self):
         app.CHAT_TARGETS = [self.group, self.channel]
-        app.CHANNEL_QUEUE = queue
+        app.CHANNEL_QUEUE = unittest.mock.Mock()
         app.DRY_RUN = False
         caption = "offer without link"
         fallback = "offer with link"
         markup = {"inline_keyboard": [[{"text": "شوف العرض على جوميا", "url": "https://example.invalid/item"}]]}
-        with patch.object(app, "_send_photo_with_button_fallback", return_value=(True, True)) as send, patch.object(app.time, "time", return_value=3000.0):
+        with patch.object(app, "_send_photo_with_button_fallback", return_value=(True, True)) as send:
             self.assertTrue(app.send_telegram("photo", caption, fallback_caption=fallback, reply_markup=markup))
-        send.assert_called_once_with(self.group, "photo", caption, fallback, markup)
-        item = json.loads(Path(self.path).read_text())["items"][0]
-        self.assertEqual(item["caption"], caption)
-        self.assertEqual(item["fallback_caption"], fallback)
-        self.assertEqual(item["reply_markup"], markup)
+        self.assertEqual(send.call_args_list, [
+            unittest.mock.call(self.group, "photo", caption, fallback, markup),
+            unittest.mock.call(self.channel, "photo", caption, fallback, markup),
+        ])
+        app.CHANNEL_QUEUE.enqueue.assert_not_called()
 
-    def test_button_failure_falls_back_and_queues_legacy_caption(self):
-        queue = app.PersistentChannelQueue(self.channel, self.path)
+    def test_group_button_fallback_is_sent_to_channel_without_button(self):
         app.CHAT_TARGETS = [self.group, self.channel]
-        app.CHANNEL_QUEUE = queue
+        app.CHANNEL_QUEUE = unittest.mock.Mock()
         app.DRY_RUN = False
         caption = "offer without link"
         fallback = "offer with link"
         markup = {"inline_keyboard": [[{"text": "شوف العرض على جوميا", "url": "https://example.invalid/item"}]]}
-        with patch.object(app, "_send_photo_with_button_fallback", return_value=(True, False)) as send:
+        with patch.object(app, "_send_photo_with_button_fallback", return_value=(True, False)) as button_send, patch.object(app, "_send_photo_to_target", return_value=True) as plain_send:
             self.assertTrue(app.send_telegram("photo", caption, fallback_caption=fallback, reply_markup=markup))
-        send.assert_called_once_with(self.group, "photo", caption, fallback, markup)
-        item = json.loads(Path(self.path).read_text())["items"][0]
-        self.assertEqual(item["caption"], fallback)
-        self.assertNotIn("reply_markup", item)
+        button_send.assert_called_once_with(self.group, "photo", caption, fallback, markup)
+        plain_send.assert_called_once_with(self.channel, "photo", fallback)
+        app.CHANNEL_QUEUE.enqueue.assert_not_called()
 
     def test_queued_button_copy_uses_fallback_if_button_send_fails(self):
         queue = app.PersistentChannelQueue(self.channel, self.path)
@@ -162,17 +159,17 @@ class PersistentQueueTests(unittest.TestCase):
         with patch.object(app.requests, "post", return_value=Response()), patch.object(app.time, "sleep"):
             self.assertFalse(app._send_photo_to_target(self.group, "photo", "caption", reply_markup=markup))
 
-    def test_group_success_queues_channel_copy_for_180_seconds(self):
-        queue = app.PersistentChannelQueue(self.channel, self.path)
+    def test_group_success_sends_to_channel_immediately(self):
         app.CHAT_TARGETS = [self.group, self.channel]
-        app.CHANNEL_QUEUE = queue
+        app.CHANNEL_QUEUE = unittest.mock.Mock()
         app.DRY_RUN = False
-        with patch.object(app, '_send_photo_to_target', return_value=True) as send, patch.object(app.time, 'time', return_value=2000.0):
+        with patch.object(app, '_send_photo_to_target', return_value=True) as send:
             self.assertTrue(app.send_telegram('photo', 'caption'))
-        send.assert_called_once_with(self.group, 'photo', 'caption')
-        item = json.loads(Path(self.path).read_text())['items'][0]
-        self.assertEqual(item['group_sent_at'], 2000.0)
-        self.assertEqual(item['due_at'], 2180.0)
+        self.assertEqual(send.call_args_list, [
+            unittest.mock.call(self.group, 'photo', 'caption'),
+            unittest.mock.call(self.channel, 'photo', 'caption'),
+        ])
+        app.CHANNEL_QUEUE.enqueue.assert_not_called()
 
     def test_group_failure_keeps_immediate_channel_fallback(self):
         queue = app.PersistentChannelQueue(self.channel, self.path)
