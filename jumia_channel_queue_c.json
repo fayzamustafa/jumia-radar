@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "bc57b2d43cba4aa3a815fd02727b2e3e",
-   "group_sent_at": 1798637654.1403673,
-   "due_at": 1798637834.1403673,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/77/5271531/1.jpg?9116",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto A Cut Linen Strappy Maxi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-a-cut-linen-strappy-maxi-dress-135172577.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://www.jumia.com.eg/ar/defacto-a-cut-linen-strappy-maxi-dress-135172577.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-      }
-     ]
-    ]
-   },
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nDefacto A Cut Linen Strappy Maxi Dress\n\n💰 السعر:\n259 جنيه\n\n🏷 الخصم:\n80%\n\n🔗 الرابط:\nhttps://www.jumia.com.eg/ar/defacto-a-cut-linen-strappy-maxi-dress-135172577.html?utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*fae27863-85d1-4160-9596-b24228dd5e34%5Etype*jforce"
-  }
- ]
+ "items": []
 }
