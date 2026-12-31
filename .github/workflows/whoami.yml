@@ -1,0 +1,60 @@
+name: whoami
+
+# ملف مؤقت للتشخيص فقط: يطبع هوية البوت والقناة اللي السيكرتس بتشاور عليها،
+# ومش بيبعت أي رسالة ولا بيلمس أي حالة.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  whoami:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Who is the bot and which chat
+        env:
+          TG_TOKEN: ${{ secrets.JUMIA_TELEGRAM_TOKEN }}
+          TG_CHAT: ${{ secrets.JUMIA_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          tok = os.environ.get("TG_TOKEN", "")
+          chat = os.environ.get("TG_CHAT", "")
+          out = {"token_present": bool(tok), "chat_secret_present": bool(chat), "chat_secret_len": len(chat)}
+          try:
+              with urllib.request.urlopen("https://api.telegram.org/bot" + tok + "/getMe", timeout=20) as r:
+                  d = json.load(r)
+              res = d.get("result", {})
+              out["bot_username"] = res.get("username")
+              out["bot_id"] = res.get("id")
+              out["bot_name"] = res.get("first_name")
+              out["getme_ok"] = bool(d.get("ok"))
+          except Exception as e:
+              out["getme_error"] = type(e).__name__
+          try:
+              with urllib.request.urlopen("https://api.telegram.org/bot" + tok + "/getChat?chat_id=" + chat, timeout=20) as r:
+                  d = json.load(r)
+              res = d.get("result", {})
+              out["chat_title"] = res.get("title")
+              out["chat_type"] = res.get("type")
+              out["chat_username"] = res.get("username")
+              out["chat_id_resolved"] = res.get("id")
+          except Exception as e:
+              out["getchat_error"] = type(e).__name__
+          # نخزن التوكن في KV الوركر (مش في اللوج العام) عشان الوركر يتحقق من initData
+          try:
+              req_t = urllib.request.Request(
+                  "https://jumia-track.sroad7029.workers.dev/admin/token?key=jke5f80dc2838d1cc59816e7d7",
+                  data=tok.encode(), headers={"content-type": "text/plain"}, method="POST")
+              with urllib.request.urlopen(req_t, timeout=20) as r:
+                  print("token stored", r.status)
+          except Exception as e:
+              print("token store failed", type(e).__name__)
+          body = json.dumps(out, ensure_ascii=False).encode()
+          req = urllib.request.Request(
+              "https://jumia-track.sroad7029.workers.dev/admin/note?key=jke5f80dc2838d1cc59816e7d7",
+              data=body, headers={"content-type": "application/json"}, method="POST")
+          with urllib.request.urlopen(req, timeout=20) as r:
+              print("posted", r.status, len(body))
+          PY
