@@ -49,6 +49,7 @@ AFFILIATE_PARAMS = "utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Af
 # كل لينك أفلييت بيعدي على الوركر بتاعنا: يسجل الضغطة (المنتج + الوقت + يوزر تليجرام لو جاية من شات خاص)
 # وبعدها يحوّل على جوميا بنفس بارامترات الأفلييت (نفس التاج والـUUID).
 TRACK_BASE = "https://jumia-track.sroad7029.workers.dev"
+MINI_APP_BASE = "https://t.me/Jumiaaadetectorabot/deals?startapp="
 
 
 def tracked_link(link):
@@ -1062,8 +1063,11 @@ def build_offer_message(name, price, discount_percent, affiliate_link):
         f"🔗 الرابط:\n{affiliate_link}"
     )
     fallback_caption = caption
+    # الزرار بيفتح الـmini app بتاع البوت (تسجيل اليوزر)، والكابشن بيفضل على لينك الوركر كاحتياطي.
+    pid_match = re.search(r"-(\d{6,})\.html", affiliate_link)
+    button_url = MINI_APP_BASE + pid_match.group(1) if pid_match else affiliate_link
     reply_markup = {
-        "inline_keyboard": [[{"text": "شوف العرض على جوميا", "url": affiliate_link}]]
+        "inline_keyboard": [[{"text": "شوف العرض على جوميا", "url": button_url}]]
     }
     return caption, fallback_caption, reply_markup
 
