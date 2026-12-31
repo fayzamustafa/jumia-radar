@@ -1,23 +1,4 @@
 {
  "version": 1,
- "items": [
-  {
-   "id": "f42ffc8b6f944a96a7fd85917d7c9b9b",
-   "group_sent_at": 1798676843.3342314,
-   "due_at": 1798676843.3342314,
-   "photo_url": "https://eg.jumia.is/unsafe/fit-in/520x520/filters:fill(white)/product/70/4966331/1.jpg?1710",
-   "caption": "🔥 خصم جامد\n\n🛍 الاسم:\nLC Waikiki قميص رجالي بأكمام طويلة وقصة عادية من إل سي وايكيكي\n\n💰 السعر:\n584 جنيه\n\n🏷 الخصم:\n50%\n\n🔗 الرابط:\nhttps://jumia-track.sroad7029.workers.dev/p/ar/lc-waikiki-regular-fit-long-sleeve-mens-shirt-jacket-133669407.html",
-   "fallback_caption": "🔥 خصم جامد\n\n🛍 الاسم:\nLC Waikiki قميص رجالي بأكمام طويلة وقصة عادية من إل سي وايكيكي\n\n💰 السعر:\n584 جنيه\n\n🏷 الخصم:\n50%\n\n🔗 الرابط:\nhttps://jumia-track.sroad7029.workers.dev/p/ar/lc-waikiki-regular-fit-long-sleeve-mens-shirt-jacket-133669407.html",
-   "reply_markup": {
-    "inline_keyboard": [
-     [
-      {
-       "text": "شوف العرض على جوميا",
-       "url": "https://t.me/Jumiaaadetectorabot/deals?startapp=133669407"
-      }
-     ]
-    ]
-   }
-  }
- ]
+ "items": []
 }
