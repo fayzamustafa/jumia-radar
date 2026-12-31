@@ -46,6 +46,18 @@ except Exception:
 
 AFFILIATE_PARAMS = "utm_source=JFORCE&utm_medium=JF_Affiliate&utm_campaign=JF_Affiliate_EG&adj_label=casid*39d654ef-50fb-4271-90c2-0b5c903dc1c1%5Etype*jforce"
 
+# كل لينك أفلييت بيعدي على الوركر بتاعنا: يسجل الضغطة (المنتج + الوقت + يوزر تليجرام لو جاية من شات خاص)
+# وبعدها يحوّل على جوميا بنفس بارامترات الأفلييت (نفس التاج والـUUID).
+TRACK_BASE = "https://jumia-track.sroad7029.workers.dev"
+
+
+def tracked_link(link):
+    """يحوّل لينك المنتج على جوميا للينك تتبع على الوركر."""
+    marker = "jumia.com.eg/"
+    if marker not in link:
+        return f"{link}{'&' if '?' in link else '?'}{AFFILIATE_PARAMS}"
+    return TRACK_BASE + "/p/" + link.split(marker, 1)[-1].lstrip("/")
+
 EXCLUDED_WORDS = ["biker", "leggings", "bottom", "belt", "carpi", "collection", "shorts", "مجموعة", "شورت", "حزام", "تي شيرت", "تنورة", "جيبة", "جيبه", "skirt", "bermuda", "برمودا"]
 
 # كلمات مستبعدة زيادة على أقسام البحث الجديدة بس (بوت / سنيكرز): عايزين أحذية بس،
@@ -874,7 +886,7 @@ def run_direct_product_checks():
             reserved = True
 
             separator = "&" if "?" in link else "?"
-            affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
+            affiliate_link = tracked_link(link)
             caption, fallback_caption, reply_markup = build_offer_message(
                 name, price, discount_percent, affiliate_link
             )
@@ -1378,7 +1390,7 @@ def run_scraper(target):
                             sent[signature] = sent[link]
 
                     separator = "&" if "?" in link else "?"
-                    affiliate_link = f"{link}{separator}{AFFILIATE_PARAMS}"
+                    affiliate_link = tracked_link(link)
 
                     caption, fallback_caption, reply_markup = build_offer_message(
                         name, price, discount_percent, affiliate_link
