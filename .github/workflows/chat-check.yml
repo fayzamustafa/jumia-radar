@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       chat_id:
-        description: "آيدي الشات المطلوب فحصه"
+        description: "chat id to check"
         required: true
 
 permissions:
@@ -20,7 +20,7 @@ jobs:
     steps:
       - name: Check chat access
         run: |
-          python3 - <<'PY'
+          python3 - > /tmp/out.txt <<'PY'
           import json, os, urllib.parse, urllib.request, urllib.error
 
           tok = os.environ["TG_TOKEN"]
@@ -49,3 +49,9 @@ jobs:
           m = mem.get("result") or {}
           print("status=%s can_post_messages=%s" % (m.get("status"), m.get("can_post_messages")))
           PY
+          {
+            echo '### chat-check'
+            echo '```'
+            cat /tmp/out.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
