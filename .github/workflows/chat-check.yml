@@ -5,8 +5,8 @@ on:
   workflow_dispatch:
     inputs:
       chat_id:
-        description: "chat id to check"
-        required: true
+        description: "chat id to check (leave empty to test the stored JUMIA_CHAT_ID)"
+        required: false
 
 permissions:
   contents: read
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       TG_TOKEN: ${{ secrets.JUMIA_TELEGRAM_TOKEN }}
-      TG_CHAT: ${{ inputs.chat_id }}
+      TG_CHAT: ${{ inputs.chat_id || secrets.JUMIA_CHAT_ID }}
     steps:
       - name: Check chat access
         run: |
