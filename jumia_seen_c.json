@@ -1,5 +1,10 @@
 {
- "saved_at": 1798891721,
+ "saved_at": 1798891803,
  "ttl_seconds": 86400,
- "seen": {}
+ "seen": {
+  "https://www.jumia.com.eg/ar/defacto-a-cut-crew-neck-linen-mini-dress-brown-134389434.html": 1798891787.4053824,
+  "sig:a brown crew cut defacto dress linen mini neck|289": 1798891787.4053824,
+  "https://www.jumia.com.eg/ar/defacto-kalp-yaka-floral-crinkle-fabric-short-sleeve-mini-dress-135066183.html": 1798891790.6580508,
+  "sig:defacto kalp yaka الأكمام الزهري المجعد فستان قصير قماش من|289": 1798891790.6580508
+ }
 }
