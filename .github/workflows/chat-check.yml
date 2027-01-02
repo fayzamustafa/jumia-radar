@@ -1,0 +1,51 @@
+name: chat-check
+
+# فحص مؤقت: يتأكد إن البوت شايف الشات ويقدر ينشر عليه، من غير ما يبعت أي رسالة.
+on:
+  workflow_dispatch:
+    inputs:
+      chat_id:
+        description: "آيدي الشات المطلوب فحصه"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      TG_TOKEN: ${{ secrets.JUMIA_TELEGRAM_TOKEN }}
+      TG_CHAT: ${{ inputs.chat_id }}
+    steps:
+      - name: Check chat access
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request, urllib.error
+
+          tok = os.environ["TG_TOKEN"]
+          chat = os.environ["TG_CHAT"].strip()
+
+          def api(method, **params):
+              data = urllib.parse.urlencode(params).encode()
+              req = urllib.request.Request("https://api.telegram.org/bot%s/%s" % (tok, method), data=data)
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  return json.load(e)
+
+          me = api("getMe")
+          bot = (me.get("result") or {})
+          print("bot_ok=%s bot_username=%s" % (me.get("ok"), bot.get("username")))
+
+          info = api("getChat", chat_id=chat)
+          print("getChat_ok=%s desc=%s" % (info.get("ok"), info.get("description")))
+          res = info.get("result") or {}
+          print("type=%s title=%s username=%s" % (res.get("type"), res.get("title"), res.get("username")))
+
+          mem = api("getChatMember", chat_id=chat, user_id=bot.get("id"))
+          print("member_ok=%s desc=%s" % (mem.get("ok"), mem.get("description")))
+          m = mem.get("result") or {}
+          print("status=%s can_post_messages=%s" % (m.get("status"), m.get("can_post_messages")))
+          PY
